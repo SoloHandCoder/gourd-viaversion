@@ -59,6 +59,8 @@ pub enum Kind {
     SectionBlock,
     /// As many as half of the value of another field.
     Half(usize, T),
+    /// As many as two fields multiplied: the width and height of a recipe.
+    Grid([usize; 2], T),
     /// Nothing, but it has the value of the first number of the packet.
     Above,
 }
@@ -450,6 +452,15 @@ impl Builder<'_> {
                             let field = raw.iter().position(|x| x.name == *f).ok_or(format!("{at}: there is no field {f}"))?;
                             let t = self.expr(&format!("{at}.{}", r.name), &a[1], args)?;
                             self.add(at, Kind::Half(field, t))
+                        }
+                        Expr::Name(n, a) if n == "grid" => {
+                            let field = |i: usize| match a.get(i) {
+                                Some(Expr::Name(f, _)) => raw.iter().position(|x| x.name == *f).ok_or(format!("{at}: there is no field {f}")),
+                                _ => Err(format!("{at}: grid<width, height, type>")),
+                            };
+                            let sides = [field(0)?, field(1)?];
+                            let t = self.expr(&format!("{at}.{}", r.name), a.get(2).ok_or(format!("{at}: grid needs a type"))?, args)?;
+                            self.add(at, Kind::Grid(sides, t))
                         }
                         ty => self.expr(&format!("{at}.{}", r.name), ty, args)?,
                     };

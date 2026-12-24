@@ -1,0 +1,78 @@
+# Minecraft 1.21 and 1.21.1 (protocol 767), as far as they differ from 1.21.3.
+
+# ---- what 1.21.2 added ----
+replace block potted_pale_oak_sapling -> potted_birch_sapling
+replace block stripped_pale_oak_* -> stripped_birch_*
+replace block pale_oak_* -> birch_*
+replace block pale_moss_block -> moss_block
+replace block pale_moss_carpet -> moss_carpet
+replace block pale_hanging_moss -> hanging_roots
+replace block creaking_heart -> stripped_birch_log
+replace item pale_oak_boat -> birch_boat
+replace item pale_oak_chest_boat -> birch_chest_boat
+replace item creaking_spawn_egg -> zombie_spawn_egg
+replace item *_bundle -> bundle
+replace item bordure_indented_banner_pattern field_masoned_banner_pattern -> flower_banner_pattern
+replace entity_type creaking creaking_transient -> zombie
+# all boats were one kind, with a number for the wood; steps/v1_21_1.rs sends it
+replace entity_type oak_chest_boat *_chest_boat bamboo_chest_raft -> chest_boat
+replace entity_type oak_boat *_boat bamboo_raft -> boat
+replace metadata AbstractBoat.paddle_left -> Boat.paddle_left
+replace metadata AbstractBoat.paddle_right -> Boat.paddle_right
+replace metadata AbstractBoat.bubble_time -> Boat.bubble_time
+replace particle_type block_crumble -> block
+replace particle_type trail -> end_rod
+replace damage_type ender_pearl -> fall
+replace damage_type mace_smash -> player_attack
+
+# ---- attributes had the kind of their owner in the name ----
+replace attribute block_break_speed -> player.block_break_speed
+replace attribute block_interaction_range -> player.block_interaction_range
+replace attribute entity_interaction_range -> player.entity_interaction_range
+replace attribute mining_efficiency -> player.mining_efficiency
+replace attribute sneaking_speed -> player.sneaking_speed
+replace attribute submerged_mining_speed -> player.submerged_mining_speed
+replace attribute sweeping_damage_ratio -> player.sweeping_damage_ratio
+replace attribute spawn_reinforcements -> zombie.spawn_reinforcements
+replace attribute tempt_range -> generic.follow_range
+replace attribute * -> generic.*
+
+# ---- items and particles ----
+type instrument = holder<instrument, { sound: sound, duration: varint, range: f32 }>
+type trim_material = holder<trim_material, { palette: string, item: reg<item>, model: f32, overrides: list<{ armor: reg<armor_material>, palette: string }>, description: text }>
+type painting_variant = holder<painting_variant, { width: varint, height: varint, asset: id }>
+case component fire_resistant: unit
+case component potion_contents: { potion: opt<reg<potion>>, color: opt<i32>, effects: list<effect> }
+case component food: { nutrition: varint, saturation: f32, always: bool, seconds: f32 = 1.6, becomes: opt<item>, effects: list<{ effect: effect, probability: f32 }> }
+case particle dust: { color: fixed<3, f32>, scale: f32 }
+case particle dust_color_transition: { from: fixed<3, f32>, to: fixed<3, f32>, scale: f32 }
+
+# ---- recipes: the client got them completely ----
+type recipe_ingredient = list<item>
+type cooking = { group: string, category: enum(food blocks misc), ingredient: recipe_ingredient, result: item, experience: f32, time: varint }
+type recipe = switch reg<recipe_serializer> {
+  crafting_shaped: { group: string, category: enum(building redstone equipment misc), width: varint, height: varint, ingredients: grid<width, height, recipe_ingredient>, result: item, toast: bool },
+  crafting_shapeless: { group: string, category: enum(building redstone equipment misc), ingredients: list<recipe_ingredient>, result: item },
+  smelting: cooking, blasting: cooking, smoking: cooking, campfire_cooking: cooking,
+  stonecutting: { group: string, ingredient: recipe_ingredient, result: item },
+  smithing_trim: { template: recipe_ingredient, base: recipe_ingredient, addition: recipe_ingredient } }
+packet play_s2c update_recipes { recipes: list<{ id: id, recipe: recipe }> }
+packet play_s2c recipe { action: enum(init add remove), settings: raw<8>, recipes: list<id>, new?action=0: list<id> }
+packet play_s2c place_ghost_recipe { container: i8, recipe: id }
+packet play_c2s place_recipe { container: i8, recipe: id, all: bool }
+packet play_c2s recipe_book_seen_recipe { recipe: id }
+
+# ---- packets ----
+type spawn_info = { dimension: reg<dimension_type>, name: id, seed: i64, gamemode: gamemode, previous: i8, debug: bool, flat: bool, death: opt<global_pos>, portal: varint }
+replace packets/login_s2c login_finished -> game_profile
+replace packets/play_s2c set_held_slot -> set_carried_item
+packet login_s2c game_profile { profile: profile, strict: bool }
+packet play_s2c set_carried_item { slot: i8 }
+packet play_s2c container_set_slot { container: i8, state: varint, slot: i16, item: item }
+packet play_s2c cooldown { item: reg<item>, duration: varint }
+packet play_s2c explode { x: f64, y: f64, z: f64, power: f32, blocks: list<raw<3>>, kx: f32, ky: f32, kz: f32, blocks_do: enum(keep destroy decay trigger), small: particle, particle: particle, sound: sound }
+packet play_s2c player_position { x: f64, y: f64, z: f64, yaw: f32, pitch: f32, relative: u8, id: varint }
+packet play_s2c teleport_entity { id: varint, x: f64, y: f64, z: f64, yaw: i8, pitch: i8, ground: bool }
+packet play_s2c set_time { time: i64, day: i64 }
+packet play_c2s player_input { left: f32, forward: f32, flags: u8 }
+packet play_s2c player_info_update { actions: u8, players: list<{ actions: above, id: uuid, name?actions&1: string, properties?actions&1: list<property>, chat?actions&2: opt<chat_session>, gamemode?actions&4: gamemode, listed?actions&8: bool, latency?actions&16: varint, display?actions&32: opt<text> }> }

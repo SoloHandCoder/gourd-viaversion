@@ -5,7 +5,7 @@ use crate::value::{Res, V};
 
 pub const DOWN: Hooks = Hooks {
     types: &[("component.custom_model_data", model)],
-    packets: &[("play_s2c.set_held_slot", held)],
+    packets: &[("play_s2c.set_held_slot", held), ("play_s2c.player_info_update", player_info)],
     fields: &[("Salmon.type", salmon)],
     ..Hooks::NONE
 };
@@ -35,6 +35,17 @@ fn model(c: &mut Ctx, v: V, _: T, _: T) -> Res<Option<V>> {
 fn model_up(_: &mut Ctx, v: V, _: T, _: T) -> Res<Option<V>> {
     let empty = || V::L(vec![]);
     Ok(Some(V::L(vec![V::L(vec![V::f32(v.int() as f32)]), empty(), empty(), empty()])))
+}
+/// It didn't tell whether hats are shown.
+const HAT: i64 = 128;
+fn player_info(c: &mut Ctx, mut v: V, t: T) -> Res<Out> {
+    if let Some(actions) = c.field_mut(t, &mut v, "actions") {
+        *actions = V::I(actions.int() & !HAT);
+        if actions.int() == 0 {
+            return Ok(Out::These(vec![]));
+        }
+    }
+    Ok(Out::Go(v))
 }
 fn held(c: &mut Ctx, v: V, t: T) -> Res<Out> {
     c.state.held = c.field(t, &v, "slot").int();

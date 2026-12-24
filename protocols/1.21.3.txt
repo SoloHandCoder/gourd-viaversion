@@ -17,6 +17,7 @@ replace worldgen/biome pale_garden -> dark_forest
 
 # ---- packets ----
 packet play_s2c level_particles { limiter: bool, x: f64, y: f64, z: f64, dx: f32, dy: f32, dz: f32, speed: f32, count: i32, particle: particle }
+packet play_s2c player_info_update { actions: u8, players: list<{ actions: above, id: uuid, name?actions&1: string, properties?actions&1: list<property>, chat?actions&2: opt<chat_session>, gamemode?actions&4: gamemode, listed?actions&8: bool, latency?actions&16: varint, display?actions&32: opt<text>, order?actions&64: varint }> }
 packet play_s2c set_held_slot { slot: i8 }
 packet play_c2s move_vehicle { pos: vec3, yaw: f32, pitch: f32 }
 packet play_c2s pick_item { slot: varint }

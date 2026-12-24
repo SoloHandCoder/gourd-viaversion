@@ -245,7 +245,10 @@ impl Session {
             "remove_entities" => {
                 for id in v.list().first().map_or(&[][..], V::list) {
                     self.entities.remove(&(id.int() as i32));
-                    self.states.iter_mut().for_each(|s| s.horses.retain(|h, _| *h != id.int() as i32));
+                    for s in &mut self.states {
+                        s.horses.remove(&(id.int() as i32));
+                        s.angry.remove(&(id.int() as i32));
+                    }
                 }
             }
             "login" => {
@@ -661,6 +664,10 @@ impl Session {
                     }
                 }
             }
+        }
+        if let Some((_, l)) = tags.iter().find(|t| t.0 == "item") {
+            let l = Rc::new(l.iter().cloned().collect::<HashMap<_, _>>());
+            self.states.iter_mut().for_each(|s| s.item_tags = l.clone());
         }
         let mut b = Vec::with_capacity(data.len());
         put_varint(&mut b, tags.len() as i32);

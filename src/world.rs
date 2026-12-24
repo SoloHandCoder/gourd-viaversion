@@ -48,6 +48,7 @@ pub const VERSIONS: &[File] = versions! {
     770 "1.21.5": "1.21.5",
     769 "1.21.4": "1.21.4",
     768 "1.21.3": "1.21.2" "1.21.3",
+    767 "1.21.1": "1.21" "1.21.1",
 };
 /// The place of the version that the server speaks.
 pub const SERVER: usize = 0;

@@ -17,8 +17,8 @@ if part break; then
     xdotool mousedown 1; sleep 3; xdotool mouseup 1; sleep 1.5; shot break_survival
     say "execute if block 5 201 21 air run say digging works"
     say "clear @s"; say "give @s poplar_planks 5"; key 1; xdotool click 3; sleep 1; shot place_survival
-    say "execute if block 5 201 21 poplar_planks run say placing works"; say "gamemode creative"; xdotool click 1; sleep 0.7
-    say "execute if block 5 201 21 air run say breaking works"
+    say "execute if block 5 201 22 poplar_planks run say placing works"; say "gamemode creative"; xdotool click 1; sleep 0.7
+    say "execute if block 5 201 22 air run say breaking works"
 fi
 if part chat; then
     key t 0.8; xdotool type --delay 15 "hello from an old client"; key Return 1

@@ -268,7 +268,7 @@ impl OldBot {
         let get = |s: &Self, f: &str| s.field("s2c", g.name, &g.value, f).clone();
         match (g.state, g.name) {
             ("login", "login_compression") => self.compressed = true,
-            ("login", "login_finished") => {
+            ("login", "login_finished" | "game_profile") => {
                 self.send("login_acknowledged", vec![]);
                 // since 26.4 it starts here, and before with the packet that says so
                 self.compressed |= self.has("login_c2s", "options_applied");
@@ -302,16 +302,21 @@ impl OldBot {
                 let id = get(self, "id");
                 let (_, t) = self.packet_type("s2c", g.name);
                 let Kind::Struct(f) = self.version.layout.kind(t) else { unreachable!() };
-                let ct = f.iter().find(|f| f.name == "change").unwrap().ty;
-                let change = get(self, "change");
                 let flags = get(self, "relative").int();
-                for i in 0..3 {
-                    let v = self.of(ct, &change, "pos").list()[i].as_f64();
-                    self.pos[i] = if flags >> i & 1 == 1 { self.pos[i] + v } else { v };
+                // before 1.21.2 all of it was in the packet itself
+                let (pos, look) = match f.iter().find(|f| f.name == "change") {
+                    Some(change_type) => {
+                        let change = get(self, "change");
+                        let part = |n: &str| self.of(change_type.ty, &change, n).clone();
+                        (part("pos").list().to_vec(), [part("yaw"), part("pitch")])
+                    }
+                    None => (["x", "y", "z"].map(|n| get(self, n)).to_vec(), [get(self, "yaw"), get(self, "pitch")]),
+                };
+                for (i, v) in pos.iter().enumerate() {
+                    self.pos[i] = v.as_f64() + if flags >> i & 1 == 1 { self.pos[i] } else { 0. };
                 }
-                for (i, n) in ["yaw", "pitch"].iter().enumerate() {
-                    let v = self.of(ct, &change, n).as_f32();
-                    self.look[i] = if flags >> (3 + i) & 1 == 1 { self.look[i] + v } else { v };
+                for (i, v) in look.iter().enumerate() {
+                    self.look[i] = v.as_f32() + if flags >> (3 + i) & 1 == 1 { self.look[i] } else { 0. };
                 }
                 let here = self.here();
                 let protocol = self.version.names.protocol;

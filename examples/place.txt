@@ -3,6 +3,8 @@ fill -10 200 0 30 200 45 smooth_quartz
 fill -10 201 0 30 212 45 air
 kill @e[type=!player]
 gamerule mob_griefing false
+gamerule spawn_mobs false
+gamerule advance_time false
 time set noon
 weather clear
 setblock 0 203 4 poplar_planks

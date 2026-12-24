@@ -288,6 +288,13 @@ impl Format<'_> {
                             }
                             V::L((0..n).map(|_| self.value(*x, r, origins, depth)).collect::<Res<_>>()?)
                         }
+                        Kind::Grid([a, b], x) => {
+                            let n = l[*a].int().saturating_mul(l[*b].int());
+                            if n < 0 || n as usize > r.left() {
+                                return Err("too many places".into());
+                            }
+                            V::L((0..n).map(|_| self.value(*x, r, origins, depth)).collect::<Res<_>>()?)
+                        }
                         _ => self.value(f.ty, r, origins, depth)?,
                     };
                     if let V::I(i) = v {
@@ -298,7 +305,7 @@ impl Format<'_> {
                 V::L(l)
             }
             Kind::Above => V::I(r.first.unwrap_or(0)),
-            Kind::Half(..) => return Err("a part of a list stands alone".into()),
+            Kind::Half(..) | Kind::Grid(..) => return Err("a part of a list stands alone".into()),
             Kind::Holder(_, x) => match r.varint()? {
                 0 => V::some(self.value(*x, r, origins, depth)?),
                 n => V::I(n as i64 - 1),
@@ -428,7 +435,7 @@ impl Format<'_> {
                         continue;
                     }
                     match (self.layout.kind(f.ty), v) {
-                        (Kind::Half(_, x), V::L(l)) => l.iter().try_for_each(|v| self.write(*x, v, out))?,
+                        (Kind::Half(_, x) | Kind::Grid(_, x), V::L(l)) => l.iter().try_for_each(|v| self.write(*x, v, out))?,
                         _ => self.write(f.ty, v, out).map_err(|e| format!("{}: {e}", f.name))?,
                     }
                 }
@@ -516,7 +523,7 @@ impl Format<'_> {
             Kind::Enum(n) => text.map_or(Some(0), |s| n.iter().position(|x| x == s)).map(|i| V::I(i as i64)).ok_or_else(fail)?,
             Kind::State => V::I(0),
             Kind::Str | Kind::Id => V::S(text.unwrap_or("").into()),
-            Kind::Unit | Kind::Opt(_) | Kind::Item(ItemForm::Stack | ItemForm::Sized) | Kind::Half(..) => V::N,
+            Kind::Unit | Kind::Opt(_) | Kind::Item(ItemForm::Stack | ItemForm::Sized) | Kind::Half(..) | Kind::Grid(..) => V::N,
             Kind::Bytes | Kind::Rest => V::B(Vec::new()),
             Kind::Bitset(_) | Kind::SmallVec => V::B(vec![0]),
             Kind::Raw(n) => V::B(vec![0; *n]),

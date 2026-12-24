@@ -4,7 +4,9 @@ use crate::nbt::Nbt;
 use crate::step::{Ctx, Hooks};
 use crate::value::{Res, V};
 use std::collections::{HashMap, HashSet};
+use std::rc::Rc;
 
+mod v1_21_1;
 mod v1_21_11;
 mod v1_21_3;
 mod v1_21_4;
@@ -35,6 +37,15 @@ pub struct State {
     pub day_moves: bool,
     /// Horses: their marks, and whether they wear a saddle.
     pub horses: HashMap<i32, (i64, bool)>,
+    /// Bees and wolves: until when they are angry, and the data that says they no longer are.
+    pub angry: HashMap<i32, (i64, V)>,
+    /// Which items the client has in its tags.
+    pub item_tags: Rc<HashMap<String, Vec<i32>>>,
+    /// What the client knows of recipes, for those before 1.21.2.
+    pub recipes: v1_21_1::Recipes,
+    /// The keys for moving that the server knows of, and whether the player sneaks.
+    pub keys: i64,
+    pub sneaking: bool,
     /// The chosen place in the hotbar.
     pub held: i64,
     /// The client is in its world, and the server knows.
@@ -60,6 +71,8 @@ pub fn hooks(older: &str, to_older: bool) -> Hooks {
         ("1.21.5", false) => v1_21_5::UP,
         ("1.21.4", true) => v1_21_4::DOWN,
         ("1.21.4", false) => v1_21_4::UP,
+        ("1.21.1", true) => v1_21_1::DOWN,
+        ("1.21.1", false) => v1_21_1::UP,
         ("1.21.3", true) => v1_21_3::DOWN,
         ("1.21.3", false) => v1_21_3::UP,
         _ => Hooks::NONE,
