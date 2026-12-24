@@ -42,6 +42,10 @@ replace worldgen/biome dappled_forest -> birch_forest
 # ---- packets ----
 type spawn_info = { dimension: reg<dimension_type>, name: id, seed: i64, gamemode: gamemode, previous: i8, debug: bool, flat: bool, death: opt<global_pos>, portal: varint, sea_level: varint }
 type light = { sky: bitset_old, block: bitset_old, empty_sky: bitset_old, empty_block: bitset_old, sky_data: list<bytes>, block_data: list<bytes> }
+type advancement = {
+  id: id, parent: opt<id>,
+  display: opt<{ title: text, description: text, icon: template, frame: enum(task challenge goal), flags: i32, background?flags&1: id, x: f32, y: f32 }>,
+  requirements: list<list<string>>, telemetry: bool }
 packet play_s2c player_chat { global: varint, sender: uuid, index: varint, signature: opt<signature>, message: string, time: i64, salt: i64, seen: list<packed_signature>, unsigned: opt<text>, filter: enum(pass full partial), mask?filter=2: bitset_old, chat: chat_bound }
 packet play_s2c entity_position_sync { id: varint, change: move_rotation, ground: bool }
 packet play_s2c explode { center: vec3, radius: f32, blocks: i32, knockback: opt<vec3>, particle: particle, sound: sound, block_particles: list<weighted<{ particle: particle, scaling: f32, speed: f32 }>> }

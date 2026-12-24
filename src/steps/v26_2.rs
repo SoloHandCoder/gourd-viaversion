@@ -14,6 +14,7 @@ pub const DOWN: Hooks = Hooks {
         ("component.pot_decorations", pot_decorations),
         ("slot_display", slot_display),
         ("block_entity", chunk_pot),
+        ("advancement", advancement),
     ],
     packets: &[
         ("play_s2c.block_entity_data", pot),
@@ -57,6 +58,20 @@ fn spawn_info(c: &mut Ctx, mut v: V, ta: T, tb: T) -> Res<Option<V>> {
         *p = V::I(p.int() - 1);
     }
     c.plain(ta, tb, v)
+}
+/// Its place on the screen was a part of how it is displayed.
+fn advancement(c: &mut Ctx, v: V, ta: T, tb: T) -> Res<Option<V>> {
+    let place = [c.field(ta, &v, "x").clone(), c.field(ta, &v, "y").clone()];
+    let Some(mut out) = c.plain(ta, tb, v)? else { return Ok(None) };
+    if let V::L(fields) = &mut out {
+        if let Some(V::O(display)) = fields.get_mut(2) {
+            if let V::L(d) = &mut **display {
+                let n = d.len().saturating_sub(2);
+                d.splice(n.., place);
+            }
+        }
+    }
+    Ok(Some(out))
 }
 fn particle(c: &mut Ctx, v: V, ta: T, tb: T) -> Res<Option<V>> {
     let color = match c.case_name(ta, &v) {
