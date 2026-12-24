@@ -56,9 +56,24 @@ and build again.
 
 Every version was tried with the **real game** from Mojang, on a server with `online_mode = false`:
 
-TABLE
+| Players with | Tried with | Join, blocks | Break, place | Chat, commands | Inventory, chest, crafting | Creative menu | Mobs, players, riding | Nether | Death |
+|---|---|---|---|---|---|---|---|---|---|
+| 26.4 | 26.4 | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ |
+| 26.3 | 26.3 | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ |
+| 26.2 | 26.2 | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ |
+| 26.1, 26.1.1, 26.1.2 | 26.1.2 | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ |
+| 1.21.11 | 1.21.11 | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ |
+| 1.21.9, 1.21.10 | 1.21.10 | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ |
+| 1.21.7, 1.21.8 | 1.21.8 | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ |
+| 1.21.6 | 1.21.6 | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ |
+| 1.21.5 | 1.21.5 | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ |
+| 1.21.4 | 1.21.4 | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ |
+| 1.21.2, 1.21.3 | 1.21.3 | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ |
+| 1.21, 1.21.1 | 1.21.1 | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ |
 
-"Blocks" is a wall of new and changed blocks and plants, compared by eye. "Mobs" are 20 kinds of them and another player who walks
+Versions in the same row speak exactly the same language to the server, so one of them was tried.
+
+"Blocks" is a wall of new and changed blocks and plants, compared by eye. "Mobs" are 23 of them and another player who walks
 around. "Nether" is the way there and back.
 
 A bot that speaks all versions also checks with every change that each block of a generated world, each item and each
