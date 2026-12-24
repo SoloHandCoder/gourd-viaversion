@@ -277,10 +277,7 @@ impl OldBot {
             ("login", "login_disconnect") => return Err(format!("refused: {}", get(self, "reason").str())),
             (_, "disconnect") => return Err(format!("disconnected: {:?}", get(self, "reason"))),
             ("configuration", "select_known_packs") => {
-                let (_, t) = self.packet_type("c2s", "client_information");
-                let Kind::Struct(f) = self.version.layout.kind(t) else { unreachable!() };
-                let info = self.build(f[0].ty, vec![("language", V::S("en_us".into())), ("distance", V::I(4)), ("skin", V::I(127)), ("listing", V::I(1))]);
-                self.send("client_information", vec![("info", info)]);
+                self.send_distance(4);
                 self.send("select_known_packs", vec![("packs", get(self, "packs"))])
             }
             ("configuration", "finish_configuration") => {
@@ -332,6 +329,13 @@ impl OldBot {
             _ => {}
         }
         Ok(())
+    }
+    /// Its settings, with how many chunks it wants to see.
+    pub fn send_distance(&mut self, distance: i64) {
+        let (_, t) = self.packet_type("c2s", "client_information");
+        let Kind::Struct(f) = self.version.layout.kind(t) else { unreachable!() };
+        let info = self.build(f[0].ty, vec![("language", V::S("en_us".into())), ("distance", V::I(distance)), ("skin", V::I(127)), ("listing", V::I(1))]);
+        self.send("client_information", vec![("info", info)]);
     }
     fn here(&self) -> Vec<(&'static str, V)> {
         let [x, y, z] = self.pos.map(V::f64);

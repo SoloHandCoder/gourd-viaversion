@@ -74,5 +74,6 @@ packet play_s2c explode { x: f64, y: f64, z: f64, power: f32, blocks: list<raw<3
 packet play_s2c player_position { x: f64, y: f64, z: f64, yaw: f32, pitch: f32, relative: u8, id: varint }
 packet play_s2c teleport_entity { id: varint, x: f64, y: f64, z: f64, yaw: i8, pitch: i8, ground: bool }
 packet play_s2c set_time { time: i64, day: i64 }
+type hit = { pos: pos, face: direction, x: f32, y: f32, z: f32, inside: bool }
 packet play_c2s player_input { left: f32, forward: f32, flags: u8 }
 packet play_s2c player_info_update { actions: u8, players: list<{ actions: above, id: uuid, name?actions&1: string, properties?actions&1: list<property>, chat?actions&2: opt<chat_session>, gamemode?actions&4: gamemode, listed?actions&8: bool, latency?actions&16: varint, display?actions&32: opt<text> }> }
