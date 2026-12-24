@@ -16,7 +16,7 @@ pub struct Version {
     /// What it shows for things that only the next newer version has.
     pub replace: Vec<Replace>,
     /// For each entity type, its metadata: whose field it is, and the type.
-    metadata: Vec<Rc<Vec<(String, i32)>>>,
+    pub metadata: Vec<Rc<Vec<(String, i32)>>>,
     stacks: HashMap<&'static str, i64>,
 }
 impl Version {
@@ -196,7 +196,11 @@ impl Way {
         let states = states(&a.names, &b.names, replace, to_older);
         let same = states.len() == b.names.states && states.iter().enumerate().all(|(i, s)| i as u32 == *s);
         let types = a.layout.types.iter().enumerate();
-        let types = types.filter_map(|(i, t)| hooks.types.iter().find(|h| h.0 == t.name).map(|h| (i, h.1))).collect();
+        let hook = |name: &str| match hooks.types.iter().find(|h| h.0 == name) {
+            None if name == "argument" && to_older => Some(crate::steps::argument as TypeHook),
+            h => h.map(|h| h.1),
+        };
+        let types = types.filter_map(|(i, t)| Some((i, hook(&t.name)?))).collect();
         let missing_texts = if to_older {
             let there: HashSet<_> = b.names.list("keys").iter().copied().collect();
             a.names.list("keys").iter().copied().filter(|k| !there.contains(k)).collect()

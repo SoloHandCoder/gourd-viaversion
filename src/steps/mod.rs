@@ -77,3 +77,19 @@ fn block_data(c: &mut Ctx, v: &mut V, t: T, f: impl FnOnce(&mut Ctx, &mut Nbt)) 
     }
     Ok(())
 }
+
+/// Arguments of commands that name something of a registry. Clients look up the registry, and some only the server has; those have
+/// their own kind of argument, which since 26.4 is no longer a different one.
+pub fn argument(c: &mut Ctx, v: V, ta: T, tb: T) -> Res<Option<V>> {
+    let name = c.case_name(ta, &v);
+    if let (Some(key), V::C(_, inside)) = (matches!(name, "resource" | "resource_or_tag").then(|| format!("{name}_key")), &v) {
+        let registry = inside.list().first().map_or("", V::str);
+        let registry = registry.strip_prefix("minecraft:").unwrap_or(registry);
+        let lists = &c.to.names.lists;
+        let known = lists.contains_key(format!("registry/{registry}").as_str()) || lists.contains_key(format!("synced/{registry}").as_str());
+        if let (false, Some(key)) = (known, c.case(tb, &key)) {
+            return Ok(Some(V::C(key, inside.clone())));
+        }
+    }
+    c.plain(ta, tb, v)
+}

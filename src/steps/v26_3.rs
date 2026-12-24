@@ -19,7 +19,7 @@ pub fn argument(c: &mut Ctx, v: V, ta: T, tb: T) -> Res<Option<V>> {
     let string = c.case(tb, "string").unwrap_or(-1);
     let name = c.case_name(ta, &v);
     if name == "string" || c.by_name("command_argument_type", if let V::C(i, _) = v { i as i64 } else { -1 }) != Some(string as i64) {
-        return c.plain(ta, tb, v);
+        return super::argument(c, v, ta, tb);
     }
     let kind = match name {
         "word" => 0,

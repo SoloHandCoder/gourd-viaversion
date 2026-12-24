@@ -9,8 +9,8 @@ use std::ops::Range;
 pub struct Form {
     /// Each section says how many blocks with fluid it has.
     pub fluids: bool,
-    /// Biomes with up to that many bits come with a palette.
-    pub biome_palette: u8,
+    /// Every block has its own biome; before, there was one for each cube of 4 blocks. More of them may have a palette, too.
+    pub fine_biomes: bool,
     /// The length of the data is sent although it is known, and the height maps are NBT.
     pub lengths: bool,
     /// Sets of bits are written as longs instead of bytes.
@@ -18,7 +18,11 @@ pub struct Form {
 }
 impl Form {
     pub fn of(protocol: i32) -> Self {
-        Self { fluids: protocol >= 775, biome_palette: if protocol >= 778 { 8 } else { 3 }, lengths: protocol < 770, longs: protocol < 777 }
+        Self { fluids: protocol >= 775, fine_biomes: protocol >= 778, lengths: protocol < 770, longs: protocol < 777 }
+    }
+    /// How many biomes a section has, and up to how many bits they have a palette.
+    pub fn biomes(&self) -> (usize, u8) {
+        if self.fine_biomes { (4096, 8) } else { (64, 3) }
     }
 }
 /// From the numbers of the server to those of the client, and how many the client has. An empty table means they are the same.
@@ -65,8 +69,8 @@ pub fn convert(
         if to.fluids {
             sections.extend(fluids);
         }
-        container(&mut s, &mut sections, from.lengths, to.lengths, 4096, (8, 8), &blocks)?;
-        container(&mut s, &mut sections, from.lengths, to.lengths, 64, (from.biome_palette, to.biome_palette), &biomes)?;
+        container(&mut s, &mut sections, from.lengths, to.lengths, 4096, 4, (8, 8), &blocks)?;
+        section_biomes(&mut s, &mut sections, from, to, &biomes)?;
     }
     put_varint(out, sections.len() as i32);
     out.extend(sections);
@@ -122,8 +126,18 @@ fn longs(entries: usize, bits: u8) -> usize {
     entries.div_ceil(64 / bits as usize)
 }
 /// Blocks or biomes of one section: bits per entry, a palette unless there are many bits, and the entries packed into longs.
-/// `palette`: up to how many bits there is one, here and there.
-fn container(r: &mut Reader, out: &mut Vec<u8>, lengths: bool, put_lengths: bool, entries: usize, palette: (u8, u8), t: &Table) -> Res<()> {
+/// `least`: with fewer bits, the entries still take that many. `palette`: up to how many bits there is one, here and there.
+#[allow(clippy::too_many_arguments)]
+fn container(
+    r: &mut Reader,
+    out: &mut Vec<u8>,
+    lengths: bool,
+    put_lengths: bool,
+    entries: usize,
+    least: u8,
+    palette: (u8, u8),
+    t: &Table,
+) -> Res<()> {
     let bits = r.u8()?;
     if bits > 32 {
         return Err(format!("{bits} bits for an entry of a chunk"));
@@ -138,8 +152,7 @@ fn container(r: &mut Reader, out: &mut Vec<u8>, lengths: bool, put_lengths: bool
         }
         return Ok(());
     }
-    // blocks have at least 4 bits, even if less are sent
-    let wide = if entries == 4096 { bits.max(4) } else { bits };
+    let wide = bits.max(least);
     if wide <= palette.0 {
         let n = r.count(1)?;
         let list = (0..n).map(|_| Ok(t.get(r.varint()? as u32))).collect::<Res<Vec<_>>>()?;
@@ -172,6 +185,64 @@ fn container(r: &mut Reader, out: &mut Vec<u8>, lengths: bool, put_lengths: bool
         out.remove(at);
     } else {
         repack(data, out, bits, new, entries, put_lengths, |v| t.get(v));
+    }
+    Ok(())
+}
+/// The biomes of one section.
+fn section_biomes(r: &mut Reader, out: &mut Vec<u8>, from: Form, to: Form, t: &Table) -> Res<()> {
+    let ((here, a), (there, b)) = (from.biomes(), to.biomes());
+    if here == there || r.data.get(r.at) == Some(&0) {
+        return container(r, out, from.lengths, to.lengths, here, 1, (a, b), t);
+    }
+    let bits = r.u8()?;
+    if bits > 32 {
+        return Err(format!("{bits} bits for a biome"));
+    }
+    let palette = if bits <= a { Some((0..r.count(1)?).map(|_| r.varint()).collect::<Res<Vec<_>>>()?) } else { None };
+    if from.lengths {
+        r.varint()?;
+    }
+    let data = r.take(longs(here, bits) * 8)?;
+    let (per, mask) = (64 / bits as usize, (1u64 << bits) - 1);
+    let get = |i: usize| {
+        let long = u64::from_be_bytes(data[i / per * 8..][..8].try_into().unwrap());
+        let v = (long >> (i % per * bits as usize) & mask) as u32;
+        t.get(palette.as_ref().map_or(v, |p| p.get(v as usize).map_or(0, |v| *v as u32)))
+    };
+    // the biome of a cube is the one in its middle
+    let picked: Vec<u32> = if there == 64 {
+        (0..64).map(|i| get(((i >> 4) * 4 + 2) << 8 | ((i >> 2 & 3) * 4 + 2) << 4 | ((i & 3) * 4 + 2))).collect()
+    } else {
+        (0..4096).map(|i| get((i >> 10) << 4 | (i >> 6 & 3) << 2 | (i >> 2 & 3))).collect()
+    };
+    let mut list: Vec<u32> = Vec::new();
+    for v in &picked {
+        if !list.contains(v) {
+            list.push(*v);
+        }
+    }
+    let wide = |n: usize| (usize::BITS - (n - 1).leading_zeros()) as u8;
+    if list.len() == 1 {
+        out.push(0);
+        put_varint(out, list[0] as i32);
+        if to.lengths {
+            out.push(0);
+        }
+        return Ok(());
+    }
+    let with_palette = wide(list.len()) <= b;
+    let bits = if with_palette { wide(list.len()) } else { t.bits().max(b + 1) };
+    out.push(bits);
+    if with_palette {
+        put_varint(out, list.len() as i32);
+        list.iter().for_each(|v| put_varint(out, *v as i32));
+    }
+    if to.lengths {
+        put_varint(out, longs(there, bits) as i32);
+    }
+    let number = |v: &u32| if with_palette { list.iter().position(|l| l == v).unwrap_or(0) as u64 } else { *v as u64 };
+    for part in picked.chunks(64 / bits as usize) {
+        out.extend(part.iter().rev().fold(0u64, |a, v| a << bits | number(v)).to_be_bytes());
     }
     Ok(())
 }
@@ -235,7 +306,7 @@ fn repack(data: &[u8], out: &mut Vec<u8>, bits: u8, new: u8, entries: usize, put
 pub fn biomes(data: &[u8], from: Form, to: Form, t: Table) -> Res<Vec<u8>> {
     let (mut r, mut out) = (Reader::new(data), Vec::with_capacity(data.len()));
     while r.left() > 0 {
-        container(&mut r, &mut out, from.lengths, to.lengths, 64, (from.biome_palette, to.biome_palette), &t)?;
+        section_biomes(&mut r, &mut out, from, to, &t)?;
     }
     Ok(out)
 }

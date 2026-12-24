@@ -7,4 +7,5 @@ export DISPLAY=:${DISPLAY_NUMBER:-60} P=${PLAYER:-Tester}; LOG=$MC/run-$1-$P/cli
 for i in $(seq ${JOIN:-60}); do sleep 1; grep -q "\[CHAT\]" "$LOG" 2>/dev/null && break; kill -0 $C 2>/dev/null || break; done; sleep ${WAIT:-8}
 [ -n "$4" ] && timeout ${LIMIT:-120} bash "$4"
 import -window root "$3"; kill $C; wait $C 2>/dev/null
-grep -E "ERROR|WARN|CHAT|xception|isconnect|^\s+at net.minecraft|Caused" "$LOG" | grep -vi "openal\|sound\|authlib\|chat session\|yggdrasil\|realms\|profile" | tail -${LINES_OUT:-30} | cut -c1-400
+# a client without an account complains about Mojang's services, and one without speakers about sound
+awk '/^\[/ { on = /ERROR|WARN|FATAL|CHAT|xception|isconnect/ && !/openal|[Ss]ound|authlib|[Cc]hat session|[Yy]ggdrasil|[Rr]ealms|profile|Services are unavailable|Signaling|narrator|key pair|libgudev|KHR_|refresh rate/ } on' "$LOG" | tail -${LINES_OUT:-60} | cut -c1-400

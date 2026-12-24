@@ -778,8 +778,13 @@ pub fn refusal(protocol: i32) -> String {
     format!("Your version of Minecraft is too {what} for this server. You can join with: {}", supported())
 }
 
-/// Changes the answer for the server list so that the client shows its version doesn't fit.
+/// Changes the answer for the server list so that the client shows, in red, which versions fit.
 pub fn status(json: &str) -> Option<String> {
+    let first = |v: &'static crate::world::File| (v.releases[0], v.releases[v.releases.len() - 1]);
+    let range = format!("{} - {}", first(VERSIONS.last()?).0, first(&VERSIONS[0]).1);
+    let at = json.find("\"version\":{\"name\":\"")? + 19;
+    let end = json[at..].find('"')? + at;
+    let json = format!("{}{range}{}", &json[..at], &json[end..]);
     // the server puts the client's own number there because someone translates for it
     let at = json.find("\"protocol\":")? + 11;
     let end = json[at..].find(|c: char| c != '-' && !c.is_ascii_digit())? + at;

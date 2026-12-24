@@ -1,0 +1,116 @@
+# A place that shows what the versions have different names or forms for.
+fill -10 200 0 30 200 45 smooth_quartz
+fill -10 201 0 30 212 45 air
+kill @e[type=!player]
+gamerule mob_griefing false
+time set noon
+weather clear
+setblock 0 203 4 poplar_planks
+setblock 1 203 4 poplar_log
+setblock 2 203 4 stripped_poplar_log
+setblock 3 203 4 red_poplar_leaves[persistent=true]
+setblock 4 203 4 orange_poplar_leaves[persistent=true]
+setblock 5 203 4 yellow_poplar_leaves[persistent=true]
+setblock 6 203 4 white_wool_stairs
+setblock 7 203 4 orange_wool_slab
+setblock 8 203 4 lime_wool_stairs
+setblock 9 203 4 snow_bricks
+setblock 10 203 4 snow_brick_stairs
+setblock 11 203 4 packed_ice_bricks
+setblock 12 203 4 chiseled_packed_ice
+setblock 13 203 4 blue_ice
+setblock 14 203 4 ice_crystal
+setblock 15 203 4 sulfur
+setblock 16 203 4 potent_sulfur
+setblock 17 203 4 sulfur_bricks
+setblock 0 204 4 chiseled_sulfur
+setblock 1 204 4 cinnabar
+setblock 2 204 4 polished_cinnabar
+setblock 3 204 4 cinnabar_bricks
+setblock 4 204 4 chiseled_cinnabar
+setblock 5 204 4 calcite_pillar
+setblock 6 204 4 polished_calcite
+setblock 7 204 4 polished_calcite_bricks
+setblock 8 204 4 chiseled_soulshale
+setblock 9 204 4 copper_chest
+setblock 10 204 4 copper_golem_statue
+setblock 11 204 4 oxidized_lightning_rod
+setblock 12 204 4 resin_block
+setblock 13 204 4 resin_bricks
+setblock 14 204 4 chiseled_resin_bricks
+setblock 15 204 4 test_block
+setblock 16 204 4 red_concrete_stairs
+setblock 17 204 4 blue_concrete_slab
+setblock 0 201 6 oak_shelf[facing=south]
+setblock 1 201 6 poplar_shelf[facing=south]
+setblock 2 201 6 copper_bars
+setblock 3 201 6 copper_lantern
+setblock 4 201 6 copper_torch
+setblock 5 201 6 copper_chain
+setblock 6 201 6 iron_chain
+setblock 7 201 6 dried_ghast
+setblock 8 201 6 poplar_fence
+setblock 9 201 6 poplar_fence_gate
+setblock 10 201 6 poplar_trapdoor
+setblock 11 201 6 poplar_door
+setblock 12 201 6 sulfur_wall
+setblock 13 201 6 cinnabar_wall
+setblock 14 201 6 polished_calcite_wall
+setblock 15 201 6 waxed_copper_bars
+setblock 16 201 6 potted_poplar_sapling
+setblock 17 201 6 potted_open_eyeblossom
+fill 0 200 8 17 200 8 grass_block
+setblock 0 201 8 bush
+setblock 1 201 8 red_shrub
+setblock 2 201 8 short_dry_grass
+setblock 3 201 8 tall_dry_grass
+setblock 4 201 8 golden_dandelion
+setblock 5 201 8 firefly_bush
+setblock 6 201 8 open_eyeblossom
+setblock 7 201 8 closed_eyeblossom
+setblock 8 201 8 wildflowers
+setblock 9 201 8 leaf_litter
+setblock 10 201 8 poplar_sapling
+setblock 11 201 8 cactus_flower
+setblock 12 201 8 short_grass
+setblock 13 201 8 poppy
+setblock 14 201 8 pink_petals
+setblock 20 201 8 chest[facing=south]
+item replace block 20 201 8 container.0 with diamond 5
+item replace block 20 201 8 container.4 with poplar_planks 12
+item replace block 20 201 8 container.13 with diamond_sword[enchantments={sharpness:3}]
+setblock 22 201 8 crafting_table
+setblock 24 201 8 furnace[facing=south]
+setblock 26 201 8 barrel
+setblock 19 202 6 oak_sign[rotation=0]{front_text:{messages:["Hello",{text:"red",color:"red"},"",{text:"bold",bold:true}]}}
+setblock 19 201 6 stone
+setblock 21 201 6 stone
+setblock 21 202 6 poplar_sign[rotation=0]{front_text:{messages:["Poplar","","",""]}}
+setblock 23 201 6 red_banner[rotation=0]
+setblock 25 201 6 red_bed[facing=east,part=foot]
+setblock 26 201 6 red_bed[facing=east,part=head]
+setblock 28 201 6 player_head[rotation=8]
+setblock 28 201 8 decorated_pot
+summon copper_golem -4 201 30 {NoAI:1b,PersistenceRequired:1b,Rotation:[180f,0f],CustomName:"copper_golem"}
+summon frostbite -1 201 30 {NoAI:1b,PersistenceRequired:1b,Rotation:[180f,0f],CustomName:"frostbite"}
+summon happy_ghast 2 204 36 {NoAI:1b,PersistenceRequired:1b,Rotation:[180f,0f],CustomName:"happy_ghast"}
+summon mannequin 5 201 30 {NoAI:1b,PersistenceRequired:1b,Rotation:[180f,0f],CustomName:"mannequin"}
+summon nautilus 8 201 30 {NoAI:1b,PersistenceRequired:1b,Rotation:[180f,0f],CustomName:"nautilus"}
+summon parched 11 201 30 {NoAI:1b,PersistenceRequired:1b,Rotation:[180f,0f],CustomName:"parched"}
+summon camel_husk 14 201 30 {NoAI:1b,PersistenceRequired:1b,Rotation:[180f,0f],CustomName:"camel_husk"}
+summon sulfur_cube 17 201 30 {NoAI:1b,PersistenceRequired:1b,Rotation:[180f,0f],CustomName:"sulfur_cube"}
+summon zombie_nautilus 20 201 30 {NoAI:1b,PersistenceRequired:1b,Rotation:[180f,0f],CustomName:"zombie_nautilus"}
+summon pig -4 201 35 {NoAI:1b,PersistenceRequired:1b,Rotation:[180f,0f],CustomName:"pig"}
+summon cow -1 201 35 {NoAI:1b,PersistenceRequired:1b,Rotation:[180f,0f],CustomName:"cow"}
+summon chicken 2 201 35 {NoAI:1b,PersistenceRequired:1b,Rotation:[180f,0f],CustomName:"chicken"}
+summon creeper 5 201 35 {NoAI:1b,PersistenceRequired:1b,Rotation:[180f,0f],CustomName:"creeper"}
+summon wolf 8 201 35 {NoAI:1b,PersistenceRequired:1b,Rotation:[180f,0f],CustomName:"wolf"}
+summon bee 11 201 35 {NoAI:1b,PersistenceRequired:1b,Rotation:[180f,0f],CustomName:"bee"}
+summon horse 14 201 35 {NoAI:1b,PersistenceRequired:1b,Rotation:[180f,0f],CustomName:"horse"}
+summon villager 17 201 35 {NoAI:1b,PersistenceRequired:1b,Rotation:[180f,0f],CustomName:"villager"}
+summon sheep 20 201 35 {NoAI:1b,PersistenceRequired:1b,Rotation:[180f,0f],CustomName:"sheep"}
+summon armor_stand 5 201 27 {Rotation:[180f,0f],equipment:{chest:{id:"copper_chestplate"},head:{id:"diamond_helmet"},mainhand:{id:"copper_sword"}},ShowArms:1b}
+summon item_frame 10 202 5 {Facing:3b,Item:{id:"diamond"}}
+summon item 12 201 26 {Item:{id:"poplar_planks",count:3},Age:-32768s,PickupDelay:32767s}
+summon poplar_boat 14 201 26
+summon minecart 2 201 26

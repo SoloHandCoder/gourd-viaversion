@@ -7,7 +7,7 @@ mod chunk;
 pub mod data;
 pub mod items;
 pub mod layout;
-mod nbt;
+pub mod nbt;
 pub mod session;
 pub mod step;
 mod steps;

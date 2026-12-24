@@ -39,6 +39,21 @@ pub fn plugin() -> &'static str {
     })
 }
 
+/// A server with the plugin.
+pub fn server(change: impl FnOnce(&mut gourd_server::Config)) -> gourd_bot::TestServer {
+    let dir = plugin();
+    gourd_bot::TestServer::start(|c| {
+        c.plugin_dir = dir.into();
+        c.plugins = toml::from_str("ViaVersion = { translate = true }").unwrap();
+        change(c);
+    })
+}
+/// The places of all versions but the server's own.
+pub fn others() -> impl Iterator<Item = usize> {
+    (0..VERSIONS.len()).filter(|v| *v != gourd_viaversion::world::SERVER)
+}
+
+
 #[derive(Clone, Debug)]
 pub struct Got {
     pub state: &'static str,
@@ -55,6 +70,8 @@ pub struct OldBot {
     pub pos: [f64; 3],
     pub look: [f32; 2],
     sequence: i64,
+    /// The type of each entity.
+    pub entities: HashMap<i64, i64>,
     /// Everything so far, but for chunks.
     pub log: Vec<Got>,
     pub chunks: HashMap<[i32; 2], Sections>,
@@ -74,6 +91,7 @@ impl OldBot {
             pos: [0.; 3],
             look: [0.; 2],
             sequence: 0,
+            entities: HashMap::new(),
             log: Vec::new(),
             chunks: HashMap::new(),
         };
@@ -196,19 +214,55 @@ impl OldBot {
             self.chunks.insert(at, sections);
             return Ok(Some(Got { state: self.state, name, value: V::N }));
         }
-        let value = if name == "set_entity_data" {
-            // needs the type of the entity, which the description can't know
-            V::B(r.rest().to_vec())
-        } else {
-            self.version.format().read(t, &mut r, false).map_err(|e| format!("{side} {name}: {e} in {:?}", &p[..p.len().min(200)]))?
-        };
+        let value = self.version.format().read(t, &mut r, false).map_err(|e| format!("{side} {name}: {e} in {:?}", &p[..p.len().min(200)]))?;
+        if name == "add_entity" {
+            self.entities.insert(value.list()[0].int(), value.list()[2].int());
+        } else if name == "add_experience_orb" {
+            self.entities.insert(value.list()[0].int(), self.number("entity_type", "experience_orb"));
+        } else if name == "set_entity_data" {
+            // the real client throws an exception for a value of another type
+            let entity = value.list()[0].int();
+            let kind = *self.entities.get(&entity).ok_or(format!("data of the unknown entity {entity}"))?;
+            let fields = &self.version.metadata[kind as usize];
+            for e in value.list()[1].list() {
+                let [i, V::C(ty, _)] = e.list() else { return Err("strange entity data".into()) };
+                let field = fields.get(i.int() as usize);
+                if field.map(|f| f.1) != Some(*ty) {
+                    let entity = self.version.names.list("registry/entity_type")[kind as usize];
+                    return Err(format!("{entity} got a value of type {ty} for its field {}, {field:?}", i.int()));
+                }
+            }
+        }
         if r.left() > 0 {
             return Err(format!("{side} {name}: {} bytes too many", r.left()));
+        }
+        if name == "commands" {
+            self.check_commands(&value)?;
         }
         let got = Got { state: self.state, name, value };
         self.answer(&got)?;
         self.log.push(got.clone());
         Ok(Some(got))
+    }
+    /// Clients refuse all commands if one is about a registry they don't have.
+    fn check_commands(&self, v: &V) -> Result<(), String> {
+        if self.version.names.number("registry/command_argument_type", "resource_key").is_none() {
+            return Ok(()); // since 26.4 they don't mind
+        }
+        let node = self.version.layout.named["command_node"];
+        let ty = self.version.layout.named["argument"];
+        for n in v.list()[0].list() {
+            let V::C(kind, inside) = self.of(node, n, "argument") else { continue };
+            let Kind::Switch(..) = self.version.layout.kind(ty) else { return Err("strange arguments".into()) };
+            let kind = self.version.names.list("registry/command_argument_type")[*kind as usize];
+            if matches!(kind, "resource" | "resource_or_tag" | "resource_selector") {
+                let r = inside.list()[0].str().trim_start_matches("minecraft:");
+                if !["registry", "synced"].iter().any(|k| self.version.names.lists.contains_key(format!("{k}/{r}").as_str())) {
+                    return Err(format!("a command wants the unknown registry {r}"));
+                }
+            }
+        }
+        Ok(())
     }
     fn answer(&mut self, g: &Got) -> Result<(), String> {
         let get = |s: &Self, f: &str| s.field("s2c", g.name, &g.value, f).clone();
@@ -222,14 +276,23 @@ impl OldBot {
             }
             ("login", "login_disconnect") => return Err(format!("refused: {}", get(self, "reason").str())),
             (_, "disconnect") => return Err(format!("disconnected: {:?}", get(self, "reason"))),
-            ("configuration", "select_known_packs") => self.send("select_known_packs", vec![("packs", get(self, "packs"))]),
+            ("configuration", "select_known_packs") => {
+                let (_, t) = self.packet_type("c2s", "client_information");
+                let Kind::Struct(f) = self.version.layout.kind(t) else { unreachable!() };
+                let info = self.build(f[0].ty, vec![("language", V::S("en_us".into())), ("distance", V::I(4)), ("skin", V::I(127)), ("listing", V::I(1))]);
+                self.send("client_information", vec![("info", info)]);
+                self.send("select_known_packs", vec![("packs", get(self, "packs"))])
+            }
             ("configuration", "finish_configuration") => {
                 self.send("finish_configuration", vec![]);
                 self.state = "play";
             }
             (_, "keep_alive") => self.send("keep_alive", vec![("id", get(self, "id"))]),
             (_, "ping") => self.send("pong", vec![("id", get(self, "id"))]),
-            ("play", "login") => self.player = g.value.list()[0].int(),
+            ("play", "login") => {
+                self.player = g.value.list()[0].int();
+                self.entities.insert(self.player, self.number("entity_type", "player"));
+            }
             ("play", "start_configuration") => {
                 self.send("configuration_acknowledged", vec![]);
                 self.state = "configuration";
@@ -332,8 +395,8 @@ impl OldBot {
                     return;
                 }
             }
-            assert!(Instant::now() < end, "nobody said {text:?}");
-            self.next().unwrap();
+            assert!(Instant::now() < end, "{}: nobody said {text:?}", self.version.names.version);
+            self.next().unwrap_or_else(|e| panic!("{}: {e}", self.version.names.version));
         }
     }
     pub fn next_sequence(&mut self) -> V {
@@ -388,11 +451,12 @@ pub fn chunk(v: &Version, data: &[u8]) -> Res<([i32; 2], Sections)> {
     let n = r.count(1)?;
     let mut s = Reader::new(r.take(n)?);
     let mut sections = Vec::new();
-    let biomes = 4096;
+    let biomes = v.names.list("synced/worldgen/biome").len() as u32;
     while s.left() > 0 {
         s.take(if protocol >= 775 { 4 } else { 2 })?;
-        sections.push(container(&mut s, 4096, 8, protocol < 770, v.names.states as u32)?);
-        container(&mut s, 64, if protocol >= 778 { 8 } else { 3 }, protocol < 770, biomes)?;
+        sections.push(container(&mut s, 4096, 4, 8, protocol < 770, v.names.states as u32)?);
+        let (count, palette) = if protocol >= 778 { (4096, 8) } else { (64, 3) };
+        container(&mut s, count, 1, palette, protocol < 770, biomes)?;
     }
     if sections.len() != 24 && sections.len() != 16 {
         return Err(format!("{} sections", sections.len()));
@@ -420,17 +484,17 @@ pub fn chunk(v: &Version, data: &[u8]) -> Res<([i32; 2], Sections)> {
     }
     if r.left() > 0 { Err(format!("{} bytes too many", r.left())) } else { Ok((at, sections)) }
 }
-fn container(r: &mut Reader, entries: usize, most: u32, lengths: bool, all: u32) -> Res<Vec<u32>> {
+fn container(r: &mut Reader, entries: usize, least: u32, most: u32, lengths: bool, all: u32) -> Res<Vec<u32>> {
     let bits = r.u8()? as u32;
     let mut palette = Vec::new();
     if bits == 0 {
         palette.push(r.varint()? as u32);
     } else if bits <= most {
         palette = (0..r.count(1)?).map(|_| Ok(r.varint()? as u32)).collect::<Res<_>>()?;
-    } else if bits > 32 || entries == 4096 && 1u64 << bits < all as u64 {
+    } else if bits > 32 || 1u64 << bits < all as u64 {
         return Err(format!("{bits} bits are not enough"));
     }
-    let bits = if bits == 0 { 0 } else if entries == 4096 { bits.max(4) } else { bits };
+    let bits = if bits == 0 { 0 } else { bits.max(least) };
     let n = if bits == 0 { 0 } else { entries.div_ceil(64 / bits as usize) };
     if lengths && r.varint()? as usize != n {
         return Err("a wrong length".into());
