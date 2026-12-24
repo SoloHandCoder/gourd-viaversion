@@ -5,6 +5,7 @@ kill @e[type=!player]
 gamerule mob_griefing false
 gamerule spawn_mobs false
 gamerule advance_time false
+gamerule advance_weather false
 time set noon
 weather clear
 setblock 0 203 4 poplar_planks

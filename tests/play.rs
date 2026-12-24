@@ -230,3 +230,55 @@ fn the_server_list_and_other_versions() {
         assert!(e.contains("refused") && e.contains("26.4.1") && e.contains("1.21.11"), "{p}: {e}");
     }
 }
+
+/// Before 1.21.2 the client had all recipes itself, with names; and it told differently which keys are pressed.
+#[test]
+fn recipe_book_and_vehicles_of_1_21_1() {
+    let s = server(|_| ());
+    let mut b = OldBot::join(s.addr, place("1.21.1"), "Cook").unwrap();
+    b.command("gamemode survival");
+    b.command("clear @s");
+    b.sync();
+    b.forget();
+    b.command("recipe take @s *");
+    b.sync();
+    b.forget();
+    b.command("recipe give @s crafting_table");
+    let is_added = |b: &OldBot, v: &V| b.field("s2c", "recipe", v, "action").int() == 1;
+    let known = b.wait_for("recipe", is_added);
+    let name = b.field("s2c", "recipe", &known, "recipes").list()[0].clone();
+    // it came with the recipe itself, before the client was told that it may show it
+    let all = b.log.iter().rev().find(|g| g.name == "update_recipes").expect("the recipes came").value.clone();
+    let all = b.field("s2c", "update_recipes", &all, "recipes");
+    assert!(all.list().iter().any(|r| r.list()[0] == name), "{name:?} is not there");
+    assert!(all.list().len() > 100, "only {} recipes, the stonecutter needs more", all.list().len());
+
+    let click = |b: &mut OldBot| b.send("place_recipe", vec![("container", V::I(0)), ("recipe", name.clone()), ("all", V::I(0))]);
+    b.forget();
+    click(&mut b);
+    let ghost = b.wait("place_ghost_recipe");
+    assert_eq!(*b.field("s2c", "place_ghost_recipe", &ghost, "recipe"), name);
+    b.command("give @s oak_planks 4");
+    b.sync();
+    b.forget();
+    click(&mut b);
+    let table = b.number("item", "crafting_table") as i32;
+    b.wait_where("play", "container_set_slot", |b, v| {
+        let made = matches!(b.field("s2c", "container_set_slot", v, "item"), V::Item(i) if i.item == table);
+        made && b.field("s2c", "container_set_slot", v, "slot").int() == 0
+    })
+    .expect("a crafting table can be taken");
+    // a name that isn't a recipe does nothing
+    b.send("place_recipe", vec![("container", V::I(0)), ("recipe", V::S("gourd:x".into())), ("all", V::I(0))]);
+
+    b.command("summon minecart ~ ~ ~");
+    b.sync();
+    b.forget();
+    b.command("ride @s mount @e[type=minecart,limit=1,sort=nearest]");
+    let me = b.player as i64;
+    let sits = |b: &OldBot, v: &V| b.field("s2c", "set_passengers", v, "passengers").list().iter().any(|p| p.int() == me);
+    b.wait_for("set_passengers", sits);
+    b.forget();
+    b.send("player_input", vec![("left", V::f32(0.)), ("forward", V::f32(0.)), ("flags", V::I(2))]);
+    b.wait_for("set_passengers", |b, v| !sits(b, v));
+}
