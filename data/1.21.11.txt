@@ -1,0 +1,44 @@
+protocol '774
+registry/block 0-157 159-423 425-1167
+registry/data_component_predicate_type 0-13
+registry/data_component_type 0-40 42 44-93 95 97 99-105 107-109
+registry/item 0-229 231-1505
+registry/particle_type 0-49 52-116
+registry/recipe_serializer 0-1 crafting_special_armordye 6 crafting_special_mapcloning 7-10 crafting_special_tippedarrow 11-12 4 13-20 5
+registry/slot_display 0-1 4-6 8-10
+registry/sound_event 0-276 286-287 290-291 288 292 289 293-294 304-347 354 356 350 355 352 360-446 448 450 449 447 451 456-750 753-847 849 851-853 855 857 859-860 862-863 865-866 868-1166 1171-1256 1264 1266 1265 1257-1258 1276-1780 1782-1784 1789-1790 1793-1901
+registry/test_environment_definition_type 0-1 time_of_day 4-5
+packets/play_s2c 0-38 40-49 51-140
+packets/play_c2s 0 2-56 58-61 63-68
+state/instrument=harp|basedrum|snare|hat|bass|flute|bell|guitar|chime|xylophone|iron_xylophone|cow_bell|didgeridoo|bit|banjo|pling|zombie|skeleton|creeper|dragon|wither_skeleton|piglin|custom_head,note=0|1|2|3|4|5|6|7|8|9|10|11|12|13|14|15|16|17|18|19|20|21|22|23|24,powered=true|false/1 note_block
+state/rotation=0|1|2|3|4|5|6|7|8|9|10|11|12|13|14|15,waterlogged=true|false/1 oak_sign spruce_sign birch_sign acacia_sign cherry_sign jungle_sign dark_oak_sign pale_oak_sign mangrove_sign bamboo_sign crimson_sign warped_sign
+state/attached=true|false,rotation=0|1|2|3|4|5|6|7|8|9|10|11|12|13|14|15,waterlogged=true|false/33 oak_hanging_sign spruce_hanging_sign birch_hanging_sign acacia_hanging_sign cherry_hanging_sign jungle_hanging_sign dark_oak_hanging_sign pale_oak_hanging_sign crimson_hanging_sign warped_hanging_sign mangrove_hanging_sign bamboo_hanging_sign
+state/rotation=0|1|2|3|4|5|6|7|8|9|10|11|12|13|14|15/0 white_banner orange_banner magenta_banner light_blue_banner yellow_banner lime_banner pink_banner gray_banner light_gray_banner cyan_banner purple_banner blue_banner brown_banner green_banner red_banner black_banner
+synced 0-6 8-9 12 14-25 27
+registry/serializer 0-21 23 25-28 30 32-42
+class/AgeableMob 0-1
+class/Cat 0-4
+class/Chicken 0-1
+class/Cow 0-1
+class/Pig 0-2
+class/Tadpole 0
+class/Villager 0-1
+class/ZombieVillager 0-2
+tag/block:big_dripleaf_placeable clay moss_block dirt grass_block podzol coarse_dirt mycelium rooted_dirt mud muddy_mangrove_roots farmland
+tag/block:snow_layer_cannot_survive_on ice packed_ice barrier
+tag/block:mushroom_grow_block mycelium podzol crimson_nylium warped_nylium
+tag/block:dry_vegetation_may_place_on sand red_sand suspicious_sand terracotta white_terracotta orange_terracotta magenta_terracotta light_blue_terracotta yellow_terracotta lime_terracotta pink_terracotta gray_terracotta light_gray_terracotta cyan_terracotta purple_terracotta blue_terracotta brown_terracotta green_terracotta red_terracotta black_terracotta dirt grass_block podzol coarse_dirt mycelium rooted_dirt moss_block pale_moss_block mud muddy_mangrove_roots farmland
+tag/block:small_dripleaf_placeable clay moss_block
+tag/block:bamboo_plantable_on sand red_sand suspicious_sand dirt grass_block podzol coarse_dirt mycelium rooted_dirt moss_block pale_moss_block mud muddy_mangrove_roots bamboo bamboo_sapling gravel suspicious_gravel
+tag/block:snow_layer_can_survive_on honey_block soul_sand mud
+tag/item:dyeable leather_helmet leather_chestplate leather_leggings leather_boots leather_horse_armor wolf_armor
+keys 0-1622 1624-1986 1988-2370 2372 2374-2599 2601-2606 2608-2838 2842-2931 2935 2942 2946-3562 3564-4761
+-state/instrument=harp|basedrum|snare|hat|bass|flute|bell|guitar|chime|xylophone|iron_xylophone|cow_bell|didgeridoo|bit|banjo|pling|trumpet|trumpet_exposed|trumpet_oxidized|trumpet_weathered|zombie|skeleton|creeper|dragon|wither_skeleton|piglin|custom_head,note=0|1|2|3|4|5|6|7|8|9|10|11|12|13|14|15|16|17|18|19|20|21|22|23|24,powered=true|false/1
+-state/rotation=0|1|2|3|4|5|6|7|8|9|10|11|12|13|14|15,waterlogged=true|false/17
+-state/attached=true|false,rotation=0|1|2|3|4|5|6|7|8|9|10|11|12|13|14|15,waterlogged=true|false/49
+-state/rotation=0|1|2|3|4|5|6|7|8|9|10|11|12|13|14|15/8
+-synced/pig_sound_variant
+-synced/cat_sound_variant
+-synced/cow_sound_variant
+-synced/chicken_sound_variant
+-synced/world_clock

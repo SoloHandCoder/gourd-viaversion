@@ -1,0 +1,7 @@
+protocol '771
+registry/item 0-1255 1257-1415
+registry/sound_event 0-938 940-1727
+stack/1 0-191 193-220
+synced/painting_variant 0-13 15-50
+synced/jukebox_song 0-8 10-20
+keys 0-3859 3862-4243 4245-4368 4371-4581

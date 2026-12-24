@@ -1,0 +1,33 @@
+protocol '775
+registry/attribute 1-5 7-8 10-16 18-26 28-39
+registry/block 0-997 1025-1037 1042-1043 1047 1046 1045 1044 1055 1054 1053 1052 1059 1058 1057 1056 1063 1062 1061 1060 1071 1070 1069 1068 1038 1040 1039 1041 1051 1050 1049 1048 1067 1066 1065 1064 1075 1074 1073 1072 1076-1077 1079 1078 1080-1081 1083 1082 1084-1085 1087 1086 1088-1089 1091 1090 1092-1131 1133 1132 1135-1195
+registry/block_entity_type 0-24 bed 25-47
+registry/command_argument_type 0-15 color 17-56
+registry/data_component_type 0-77 79-110
+registry/entity_type 0-129 131-157
+registry/game_event 0-8 10-60
+registry/item 0-25 53-118 126-128 119-121 129-132 137-140 145-148 153-156 122-125 133-136 141-144 149-152 157-1051 1053-1194 1196-1341 1343-1450 1452-1536
+registry/particle_type 0-3 11-123
+registry/sound_event 0-227 229-234 236-1032 1034-1078 1080-1608 1615-1911
+registry/test_environment_definition_type 0 4 1 5-6 3
+packets/play_c2s 0-61 spectate_entity 63-68
+state/facing=north|south|west|east,half=top|bottom,shape=straight|inner_left|inner_right|outer_left|outer_right,waterlogged=true|false/11 0-45 55 54 53 52 59 58 57 56 60-63
+state/facing=north|south|west|east,half=upper|lower,hinge=left|right,open=true|false,powered=true|false/11 0-14 16 15 17-18 20 19
+state/facing=north|south|west|east,half=top|bottom,open=true|false,powered=true|false,waterlogged=true|false/15 0-14 16 15 17-18 20 19
+state/type=top|bottom|double,waterlogged=true|false/3 0-49 59 58 57 56 63 62 61 60 64-67
+state/east=none|low|tall,north=none|low|tall,south=none|low|tall,up=true|false,waterlogged=true|false,west=none|low|tall/3 0-21 28-31
+state/thickness=tip_merge|tip|frustum|middle|base,vertical_direction=up|down,waterlogged=true|false/5 0
+stack/1 0-138 140-206 208-245
+synced 0-16 18-28
+entities 0-129 131-157
+class/Slime Mob id_size=int
+class/MagmaCube Slime
+synced/worldgen/biome 0-52 54-65
+synced/damage_type 0-41 43-50
+synced/jukebox_song 0-3 5-21
+tag/block:concrete_powder white_concrete_powder orange_concrete_powder magenta_concrete_powder light_blue_concrete_powder yellow_concrete_powder lime_concrete_powder pink_concrete_powder gray_concrete_powder light_gray_concrete_powder cyan_concrete_powder purple_concrete_powder blue_concrete_powder brown_concrete_powder green_concrete_powder red_concrete_powder black_concrete_powder
+keys 0-167 170-382 384-388 390-391 393-399 401-435 437-509 511-1404 1406-1414 1416-1419 1428-1969 1974-1983 1988-1993 1995-2222 2232-2751 2754-2755 2758-2905 2907-3006 3009-3177 3180-3438 3441-4057 4060-4332 4335-4459 4461-4813
+-state/potent_sulfur_state=dry|wet|dormant|erupting|continuous/0
+-class/AbstractCubeMob
+-class/SulfurCube
+-synced/sulfur_cube_archetype

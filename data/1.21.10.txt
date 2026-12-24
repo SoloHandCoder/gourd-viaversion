@@ -1,0 +1,32 @@
+protocol '773
+registry/custom_stat 0-21 23-76
+registry/data_component_type 0-4 6 9-29 31-37 41-93 95-103
+registry/entity_type 0-19 21-87 89-96 98-151 153-156
+registry/item 0-1129 1141 1163 1151 1142-1143 1203 1172 1188 1138 1134 1186 1130 1152 1166 1131 1190 1153 1135 1174 1191 1213-1215 1198 1144 1154 1204-1205 1155 1145 1192 1206 1136 1175 1167 1146 1207 1164 1137 1147-1148 1139 1193 1132 1208-1209 1199 1149 1157 1150 1200 1158 1133 1216 1194 1177-1178 1195 1165 1168 1187 1159 1179 1210 1160 1169 1161-1162 1202 1170 1201 1171 1196-1197 1180-1181 1140 1211 1189 1182-1183 1185 1212 1217-1258 1260-1295 1303-1332 1338-1504
+registry/mob_effect 0-38
+registry/sound_event 0-78 81-107 117-246 258-914 918-1037 1050-1157 1162-1169 1171-1184 1186-1203 1206-1312 1322-1464 1313-1321 1471-1802 1804 1806-1808 1821-1835
+packets/play_s2c 0-39 horse_screen_open 41-138
+stack/1 0-185 187-192 200-224 230-243
+synced 0-10 12-21
+registry/serializer 0-27 29-37
+entities 0-19 21-87 89-96 98-151 153-156
+class/Bee 0-1 remaining_anger_time=int
+class/Avatar 0 player_main_hand=byte 2
+class/Wolf 0-2 remaining_anger_time=int 4-5
+synced/damage_type 0-36 38-49
+synced/enchantment 0-20 22-42
+tag/worldgen/biome:snow_golem_melts badlands basalt_deltas crimson_forest desert eroded_badlands nether_wastes savanna savanna_plateau soul_sand_valley warped_forest windswept_savanna wooded_badlands
+tag/worldgen/biome:plays_underwater_music deep_frozen_ocean deep_cold_ocean deep_ocean deep_lukewarm_ocean frozen_ocean ocean cold_ocean lukewarm_ocean warm_ocean river frozen_river
+tag/worldgen/biome:increased_fire_burnout bamboo_jungle mushroom_fields mangrove_swamp snowy_slopes frozen_peaks jagged_peaks swamp jungle
+tag/worldgen/biome:has_closer_water_fog swamp mangrove_swamp
+tag/worldgen/biome:without_patrol_spawns mushroom_fields
+tag/item:enchantable/sword diamond_sword stone_sword golden_sword netherite_sword wooden_sword iron_sword copper_sword
+keys 0-56 59-2393 2395-2821 2828-3104 3107-3141 3143-3210 3212-3254 3256-3329 3331-3338 3340-3443 3445-3536 3542-3593 3595-3663 3665-3709 3711-3713 3715-3744 3746-3747 3749-3856 3858-3859 3861-3900 3902-3904 3906-4025 4027-4034 4036-4037 4039-4041 4043-4058 4060-4255 4257-4336 4338-4345 4347-4668 4670-4739
+-registry/game_rule
+-class/CamelHusk
+-class/AbstractNautilus
+-class/Nautilus
+-class/Parched
+-class/ZombieNautilus
+-synced/zombie_nautilus_variant
+-synced/timeline

@@ -1,0 +1,49 @@
+protocol '776
+registry/block 0-22 24-34 36-59 61-72 74-82 84-92 94-102 106-134 136-143 145-166 199-232 234-262 264-277 279-290 292-301 303-317 319-373 375-446 448-471 473-503 505-573 575-661 663-665 678 666-676 716 677 679-689 691-699 701-709 711-715 717-783 816-1285
+registry/command_argument_type 0-54 58 61
+registry/custom_stat 0-60 62-77
+registry/data_component_type 0-39 swing_animation 42 45-47 map_color 48-83 88-116
+registry/decorated_pot_pattern angler archer arms_up blade brewer burn danger explorer flow friend guster heart heartbreak howl miner mourner plenty prize scrape sheaf shelter skull snort blank
+registry/entity_type 0-32 34-105 108-160
+registry/item 0-71 73-85 87-171 173-186 188-198 200-211 213-223 227-240 242-265 298-318 320-349 351-384 386-425 427-523 525-704 737-866 868-883 885-897 899-919 921-940 942-992 995-1110 1112-1123 1125-1169 1186-1234 1236-1238 1255-1657
+registry/map_decoration_type 0-34
+registry/particle_type 0-42 46-127
+registry/recipe_serializer 0-19 21
+registry/sound_event 0-491 496-1971
+packets/configuration_s2c 0-9 11-20
+packets/play_s2c 0-36 38-82 84-122 124-143
+packets/play_c2s 0-45 47-63 swing 64-68
+state/axis=x|y|z/1 0-9 11-21 23-31 33-41 43-61
+state/stage=0|1/0 0-7
+state/distance=1|2|3|4|5|6|7,persistent=true|false,waterlogged=true|false/27 0-8 12-13
+state/facing=north|south|west|east,occupied=true|false,part=head|foot/3 0-15
+state/facing=north|south|west|east,powered=true|false,side_chain=unconnected|right|center|left,waterlogged=true|false/9 0-9 11-12
+state/facing=north|south|west|east,half=top|bottom,shape=straight|inner_left|inner_right|outer_left|outer_right,waterlogged=true|false/11 16-32 34-40 57-96
+state/rotation=0|1|2|3|4|5|6|7|8|9|10|11|12|13|14|15,waterlogged=true|false/17 0-8 10-12
+state/facing=north|south|west|east,half=upper|lower,hinge=left|right,open=true|false,powered=true|false/11 0-9 11-21
+state/facing=north|south|west|east,waterlogged=true|false/1 0-9 11-20 22-28
+state/attached=true|false,rotation=0|1|2|3|4|5|6|7|8|9|10|11|12|13|14|15,waterlogged=true|false/49 0-10 12
+state/face=floor|wall|ceiling,facing=north|south|west|east,powered=true|false/9 0-10 12-15
+state/powered=true|false/1 0-9 11-14
+state/east=true|false,north=true|false,south=true|false,waterlogged=true|false,west=true|false/31 0-35 37-39
+state/facing=north|south|west|east,half=top|bottom,open=true|false,powered=true|false,waterlogged=true|false/15 0-8 10-21
+state/facing=north|south|west|east,in_wall=true|false,open=true|false,powered=true|false/7 0-8 10-12
+state/type=top|bottom|double,waterlogged=true|false/3 16-28 30-32 44 33-43 45 62-100
+stack/1 0-59 62-247
+stack/16 0-8 10-21 23-30 48-67
+synced 0-28
+registry/serializer 0-42
+entities 0-32 34-41 enderman=EnderMan 43-105 108-160
+class/EnderMan Monster carry_state=optional_block_state creepy=boolean stared_at=boolean
+synced/worldgen/biome 0-7 9-66
+tag/block:nether_carver_replaceables stone granite diorite andesite tuff deepslate netherrack basalt blackstone dirt coarse_dirt rooted_dirt mud muddy_mangrove_roots moss_block pale_moss_block grass_block podzol mycelium crimson_nylium warped_nylium nether_wart_block warped_wart_block soul_sand soul_soil
+tag/block:convertable_to_mud dirt coarse_dirt rooted_dirt
+tag/block:overworld_carver_replaceables stone granite diorite andesite tuff deepslate dirt coarse_dirt rooted_dirt mud muddy_mangrove_roots moss_block pale_moss_block grass_block podzol mycelium sand red_sand suspicious_sand terracotta white_terracotta orange_terracotta magenta_terracotta light_blue_terracotta yellow_terracotta lime_terracotta pink_terracotta gray_terracotta light_gray_terracotta cyan_terracotta purple_terracotta blue_terracotta brown_terracotta green_terracotta red_terracotta black_terracotta iron_ore deepslate_iron_ore copper_ore deepslate_copper_ore snow snow_block powder_snow water gravel suspicious_gravel sandstone red_sandstone calcite packed_ice raw_iron_block raw_copper_block cinnabar sulfur potent_sulfur
+tag/item:brewing_fuel blaze_powder
+keys 0-368 370-465 467-1309 1312-1317 1320-1331 1334-1341 1344-1361 1364-1371 1374-1518 1521-1526 1529-1673 1676-1681 1684-1690 1693-1698 1701-1768 1771-1776 1779-1785 1788-1793 1796-1807 1810-1815 1818-1826 1829-1834 1837-1922 1925 1927-1932 1935-1985 1988-1995 1998-2042 2061-2092 2094-2121 2124-2129 2132-2151 2154-2160 2162-2166 2168-2173 2176-2208 2210-2277 2279-2297 2300-2464 2467-2473 2476-2486 2489 2491-2495 2498-2740 2742-2772 2774-2779 2783 2790-2792 2794 2797-2799 2801-2839 2841-2852 2864-3095 3098-3103 3105-3107 3110-3303 3305-3461 3463-3540 3543-3650 3655 3660-3661 3664 3666-3669 3672 3675-3681 3684-3809 3812-3815 3817-3841 3843-3850 3852-3871 3873-3882 3887-3951 3953-3962 3965-4012 4014-4091 4093-4095 4097-4140 4143-4153 4155-4157 4159-4161 4163-4195 4197-4209 4211-4287 4290-4293 4295-4313 4315-4318 4320-4323 4326-4370 4372-4387 4389-4400 4402-4464 4466-4508 4510-4516 4519-4521 4523-4555 4557-4573 4575-4581 4583-4598 4601-4603 4605-4946 4948-5004
+-state/age=0|1,facing=north|south|west|east/0
+-class/Cushion
+-class/Enderman
+-synced/decorated_pot_pattern
+-synced/block_transformer
+-synced/worldgen/block_state_provider

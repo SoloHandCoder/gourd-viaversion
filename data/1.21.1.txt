@@ -1,0 +1,56 @@
+protocol '767
+registry/armor_material leather chainmail iron gold diamond turtle netherite armadillo
+registry/attribute generic.armor generic.armor_toughness generic.attack_damage generic.attack_knockback generic.attack_speed player.block_break_speed player.block_interaction_range generic.burning_time generic.explosion_knockback_resistance player.entity_interaction_range generic.fall_damage_multiplier generic.flying_speed generic.follow_range generic.gravity generic.jump_strength generic.knockback_resistance generic.luck generic.max_absorption generic.max_health player.mining_efficiency generic.movement_efficiency generic.movement_speed generic.oxygen_bonus generic.safe_fall_distance generic.scale player.sneaking_speed zombie.spawn_reinforcements generic.step_height player.submerged_mining_speed player.sweeping_damage_ratio generic.water_movement_efficiency
+registry/block 0-19 22-31 33-55 57-66 68-85 87-94 96-182 184-200 202-214 216-224 226-236 238-251 253-303 305-377 379-406 408-475 477-562 564-590 592-599 601-608 610-1080
+registry/block_entity_type 0-9 11-44
+registry/data_component_type 0-6 8-21 fire_resistant 26 33-66
+registry/entity_type 2-7 10-11 14-15 boat 16-21 chest_boat 24-28 31 34-39 44 42-43 40-41 45-50 52-71 88 51 74-78 81-84 87 89 92-113 115 114 116-118 121-149
+registry/instrument ponder_goat_horn sing_goat_horn seek_goat_horn feel_goat_horn admire_goat_horn call_goat_horn yearn_goat_horn dream_goat_horn
+registry/item 0-42 44-55 57-139 141-154 156-165 167-176 178-188 190-251 253 252 254 258-268 270-309 311-329 331-402 404-704 706-720 722-733 735-754 756-774 776-791 793-807 810-914 916-926 928-954 971-1037 1039 1038 1040-1123 1125-1133 1135-1230 792 1231-1243 1246-1374 1134
+registry/particle_type 0-45 47-109
+registry/recipe_serializer 0-11 crafting_special_shulkerboxcoloring crafting_special_suspiciousstew 13-21
+registry/sound_event 0-209 211-224 226-373 392-636 item.goat_horn.play 637-644 entity.goat.screaming.horn_break 645-1031 1033-1051 1053-1316 1322-1635
+packets/login_s2c 0-1 game_profile 3-5
+packets/play_s2c 0-31 33-48 50-66 recipe 71-87 set_carried_item 88-89 91-98 100-101 103-130
+packets/play_c2s 0-1 3-10 12-59
+state/stage=0|1/0 0-6
+state/axis=x|y|z/1 1-7 9-17 19-36 38-57
+state/distance=1|2|3|4|5|6|7,persistent=true|false,waterlogged=true|false/27 0-6 8-10
+state/facing=north|south|west|east,half=top|bottom,shape=straight|inner_left|inner_right|outer_left|outer_right,waterlogged=true|false/11 0-13 15-56
+state/rotation=0|1|2|3|4|5|6|7|8|9|10|11|12|13|14|15,waterlogged=true|false/1 0-6 8-11
+state/facing=north|south|west|east,half=upper|lower,hinge=left|right,open=true|false,powered=true|false/11 0-7 9-20
+state/facing=north|south|west|east,waterlogged=true|false/1 0-7 9-17 19-26
+state/attached=true|false,rotation=0|1|2|3|4|5|6|7|8|9|10|11|12|13|14|15,waterlogged=true|false/33 0-6 8-11
+state/face=floor|wall|ceiling,facing=north|south|west|east,powered=true|false/9 0-8 10-14
+state/powered=true|false/1 0-7 9-13
+state/east=true|false,north=true|false,south=true|false,waterlogged=true|false,west=true|false/31 0-25 27-30
+state/facing=north|south|west|east,half=top|bottom,open=true|false,powered=true|false,waterlogged=true|false/15 0-6 8-20
+state/facing=north|south|west|east,in_wall=true|false,open=true|false,powered=true|false/7 0-6 8-11
+state/type=top|bottom|double,waterlogged=true|false/3 0-9 11-60
+stack/1 0-39 42-115 132-198 201-202
+stack/16 0-6 8-18 20-46
+synced 0-10
+entities 2-7 10-11 14-15 boat=Boat 16-21 chest_boat=ChestBoat 24-28 31 34-39 44 42-43 40-41 45-50 52-71 88 51 74-78 81-84 87 89 92-113 115 114 116-118 121-149
+class/AbstractArrow 0-2
+class/Boat VehicleEntity type=int paddle_left=boolean paddle_right=boolean bubble_time=int
+class/ChestBoat Boat
+class/Dolphin WaterAnimal 1-3
+class/Squid WaterAnimal
+class/Salmon 0
+synced/damage_type 0-7 9-25 27-48
+keys 0-367 381-405 407 417-423 433-472 474-1418 1420-1833 1854-1936 1938-2120 2123-2311 commands.advancement.advancementNotFound 2312-2443 2445-2606 2608-2618 2620-2670 2672-2813 2816-2904 2907-3048 3051-3056 3059-3060 3063-3071 3074-3079 3082 3085-3124 3127-3132 3135-3138 3141-3143 3146-3173 3176-3288 3290-3331 3334-3407 3409-3414 3416-3418 3420-3422 3424-3432 3434-3437 3441-3464 3466-3481 3483-3484 3486-3488 3490-3517 3519-3536 3538-3539 3541-3575 3577-3578 3580-3582 3584-3595 3597-3617 3619 3621-3625 3627-3638 3640-3669 3671 3673 3675-3705 3707-3720 3722-3782 3784-3788 3790-3791 3794-3801 3803-3805 3807-3857 3859-3866 3868-3872 3874-3876 3878-3885 3887 3889-3915 3917-3921 3923-3942 3944-3949 3951-3996 3998-4037 4039-4043 4045-4048 4050-4051 4053-4054 4056-4068 4070-4368 stat.minecraft.junk_fished 4369-4383 stat.minecraft.ring_bell 4384-4394 stat.minecraft.treasure_fished 4395-4440
+-registry/consume_effect_type
+-registry/recipe_book_category
+-registry/recipe_display
+-registry/slot_display
+-state/axis=x|y|z,creaking=disabled|dormant|active/3
+-state/bottom=true|false,east=none|low|tall,north=none|low|tall,south=none|low|tall,west=none|low|tall/0
+-state/tip=true|false/0
+-class/AbstractBoat
+-class/AbstractChestBoat
+-class/ChestRaft
+-class/Raft
+-class/Creaking
+-class/CreakingTransient
+-class/AgeableWaterCreature
+-synced/instrument

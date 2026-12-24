@@ -1,0 +1,55 @@
+protocol '769
+registry/block 0-132 136-266 268-865 868-1049 1052-1102
+registry/block_entity_type 0-44
+registry/cat_variant tabby black red siamese british_shorthair calico persian ragdoll white jellie all_black
+registry/command_argument_type 0-46 48-54
+registry/data_component_type 0-14 hide_additional_tooltip hide_tooltip 16-25 27-32 34-42 44-52 54-55 57-70
+registry/entity_type 0-98 potion 101-149
+registry/frog_variant temperate warm cold
+registry/item 0-203 205-207 211-258 261-328 330-831 834-969 972-1395
+registry/item_sub_predicate_type damage enchantments stored_enchantments potion_contents custom_data container bundle_contents firework_explosion fireworks writable_book_content written_book_content attribute_modifiers trim jukebox_playable
+registry/particle_type 0-34 36-112
+registry/sound_event 0-226 229-407 409-533 535-773 779-810 816-1229 1232-1607 1610-1612 entity.wolf.howl 1613-1614 1608-1609 1615 1652-1701
+packets/play_s2c 0-1 add_experience_orb 2-118 120-130
+packets/play_c2s 0-56 58-60 62-63
+state/active=true|false,axis=x|y|z,natural=true|false/9 creaking_heart
+state/facing=north|south|west|east,flower_amount=1|2|3|4/0 0
+stack/16 0-26 29-48
+synced 0-4 11-17
+registry/serializer 0-12 optional_uuid 14-22 24 26 29-34
+entities 0-98 potion=ThrownPotion 101-149
+class/TamableAnimal 0-1 owneruuid_id=optional_uuid
+class/AbstractMinecart 0 display_block=int 2 custom_display=boolean
+class/Chicken 0
+class/Cow Animal
+class/Dolphin 0 treasure_pos=block_pos 1-2
+class/ExperienceOrb 0
+class/Fox 0-2 trusted_id_0=optional_uuid trusted_id_1=optional_uuid
+class/MushroomCow Cow type=string
+class/Pig 0 saddle_id=boolean 1
+class/ThrownPotion ThrowableItemProjectile
+class/Strider 0-2 saddle_id=boolean
+class/Turtle 0 home_pos=block_pos 1-2 travel_pos=block_pos going_home=boolean travelling=boolean
+class/Wolf 0-4
+tag/cat_variant:default_spawns tabby black red siamese british_shorthair calico persian ragdoll white jellie
+tag/cat_variant:full_moon_spawns tabby black red siamese british_shorthair calico persian ragdoll white jellie all_black
+tag/block:dead_bush_may_place_on sand red_sand suspicious_sand terracotta white_terracotta orange_terracotta magenta_terracotta light_blue_terracotta yellow_terracotta lime_terracotta pink_terracotta gray_terracotta light_gray_terracotta cyan_terracotta purple_terracotta blue_terracotta brown_terracotta green_terracotta red_terracotta black_terracotta dirt grass_block podzol coarse_dirt mycelium rooted_dirt moss_block pale_moss_block mud muddy_mangrove_roots
+keys 0-78 81-328 330-351 353-1342 1344 1346-1575 1577-1678 1680-2056 2058-2153 2155-2158 2161-2162 2164-2274 2276-2768 2795-3181 3183-3226 3228-3328 3331-3413 3415-3473 3475-3492 3494-3547 3550-3605 3608-4150 4152-4193 4195-4511
+-registry/data_component_predicate_type
+-registry/test_environment_definition_type
+-registry/test_instance_type
+-state/axis=x|y|z,creaking_heart_state=uprooted|dormant|awake,natural=true|false/7
+-state/mode=start|log|fail|accept/0
+-state/facing=north|south|west|east,segment_amount=1|2|3|4/0
+-class/AbstractCow
+-class/AbstractThrownPotion
+-class/ThrownSplashPotion
+-class/ThrownLingeringPotion
+-synced/wolf_sound_variant
+-synced/pig_variant
+-synced/frog_variant
+-synced/cat_variant
+-synced/cow_variant
+-synced/chicken_variant
+-synced/test_environment
+-synced/test_instance

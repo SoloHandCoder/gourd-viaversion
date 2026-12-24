@@ -1,0 +1,24 @@
+protocol '768
+registry/block 0-332 334-339 346-1090
+registry/entity_type 0-29 creaking_transient 30-148
+registry/item 0-225 228-375 383-1166 1168-1384
+registry/particle_type 0-33 35-111
+registry/sound_event 0-383 385-522 528-1327 1337-1650
+packets/play_c2s 0-33 pick_item 36-41 43-61
+state/axis=x|y|z,creaking=disabled|dormant|active/3 creaking_heart
+state/facing=north|south|west|east,half=top|bottom,shape=straight|inner_left|inner_right|outer_left|outer_right,waterlogged=true|false/11 0-4 6-57
+state/down=true|false,east=true|false,north=true|false,south=true|false,up=true|false,waterlogged=true|false,west=true|false/127 0 2
+state/east=none|low|tall,north=none|low|tall,south=none|low|tall,up=true|false,waterlogged=true|false,west=none|low|tall/3 1-25
+state/type=top|bottom|double,waterlogged=true|false/3 1-61
+entities 0-29 creaking_transient=CreakingTransient 30-148
+class/Creaking 0-2
+class/CreakingTransient Creaking
+class/Salmon 0 type=string
+synced/worldgen/biome 0-38 40-64
+synced/trim_material 0-9
+tag/block:tall_flowers sunflower lilac peony rose_bush pitcher_plant
+tag/item:flowers dandelion poppy blue_orchid allium azure_bluet red_tulip orange_tulip white_tulip pink_tulip oxeye_daisy cornflower lily_of_the_valley wither_rose torchflower sunflower lilac peony rose_bush pitcher_plant flowering_azalea_leaves flowering_azalea mangrove_propagule cherry_leaves pink_petals chorus_flower spore_blossom
+tag/item:tall_flowers sunflower lilac peony rose_bush pitcher_plant
+tag/item:trim_templates ward_armor_trim_smithing_template spire_armor_trim_smithing_template coast_armor_trim_smithing_template eye_armor_trim_smithing_template dune_armor_trim_smithing_template wild_armor_trim_smithing_template rib_armor_trim_smithing_template tide_armor_trim_smithing_template sentry_armor_trim_smithing_template vex_armor_trim_smithing_template snout_armor_trim_smithing_template wayfinder_armor_trim_smithing_template shaper_armor_trim_smithing_template silence_armor_trim_smithing_template raiser_armor_trim_smithing_template host_armor_trim_smithing_template flow_armor_trim_smithing_template bolt_armor_trim_smithing_template
+keys 0-1380 1382-1388 1390-1809 1811-1925 1927-1938 1940-2024 2031-2348 2350-3887 3890-4100 4104-4438 4440-4458
+-state/active=true|false,axis=x|y|z,natural=true|false/9
