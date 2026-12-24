@@ -16,27 +16,42 @@ fn chunks() {
     let s = server(|c| {
         (c.world_type, c.seed, c.view_distance) = ("normal".into(), "12".into(), 10);
     });
-    let rounds = 6;
-    let run = |v: usize| {
-        let mut count = 0;
+    let round = |v: usize, name: &str| {
         // everything but the work of the bot, which is this thread
         let start = used("self") - used("thread-self");
-        for i in 0..rounds {
-            let mut b = OldBot::join(s.addr, v, &format!("Bot{v}x{i}")).unwrap();
-            b.send_distance(10);
-            while b.chunks.len() < 400 {
-                b.next().unwrap();
-            }
-            count += b.chunks.len();
+        let mut b = OldBot::join(s.addr, v, name).unwrap();
+        b.send_distance(10);
+        while b.chunks.len() < 400 {
+            b.next().unwrap();
         }
-        (used("self") - used("thread-self") - start) * 1e6 / count as f64
+        (used("self") - used("thread-self") - start) * 1e6 / b.chunks.len() as f64
     };
-    // the world is made in the first run
-    run(SERVER);
-    let own = run(SERVER);
-    println!("{}: {own:.0} µs of processor time for each chunk, with everything the server does for it", VERSIONS[SERVER].name);
-    for v in others() {
-        let all = run(v);
-        println!("{}: {all:.0} µs, so {:.0} more", VERSIONS[v].name, all - own);
+    // the world is made in the first rounds
+    for i in 0..3 {
+        round(SERVER, &format!("First{i}"));
+    }
+    let mut all = vec![Vec::new(); VERSIONS.len()];
+    for i in 0..7 {
+        for (v, times) in all.iter_mut().enumerate() {
+            times.push(round(v, &format!("Bot{v}x{i}")));
+        }
+    }
+    println!("processor time for each chunk, with everything the server does for it; the middle of 7 rounds, and the longest");
+    for (v, mut times) in all.into_iter().enumerate() {
+        times.sort_by(f64::total_cmp);
+        println!("{}: {:.0} µs, {:.0} µs", VERSIONS[v].name, times[3], times[6]);
+    }
+}
+
+/// The tables are loaded when the first client comes, and again for every 8 more.
+#[test]
+#[ignore]
+fn start() {
+    let s = server(|_| ());
+    let v = VERSIONS.len() - 1;
+    for name in ["First", "Second", "Third"] {
+        let (time, before) = (std::time::Instant::now(), used("self") - used("thread-self"));
+        OldBot::join(s.addr, v, name).unwrap();
+        println!("{name}: joined after {} ms, with {:.2} s of processor time", time.elapsed().as_millis(), used("self") - used("thread-self") - before);
     }
 }

@@ -1,0 +1,100 @@
+# ViaVersion for Gourd
+
+Players with older versions of Minecraft can join your [Gourd](https://github.com/SoloHandCoder/gourd) server. They need
+nothing but their normal game.
+
+**Your server speaks 26.4.1. With this plugin these can join, too:** 26.4, 26.3, 26.2, 26.1 to 26.1.2, and everything from 1.21 to
+1.21.11.
+
+The idea and the name come from [ViaVersion and ViaBackwards](https://github.com/ViaVersion) for Java servers. This is a new
+program and contains nothing of them.
+
+## Install
+
+1. Build the plugin. You need [Rust](https://rustup.rs):
+
+   ```
+   rustup target add wasm32-unknown-unknown
+   cargo build --release --target wasm32-unknown-unknown
+   ```
+
+2. Copy `target/wasm32-unknown-unknown/release/gourd_viaversion.wasm` into the folder `plugins` of your server.
+3. Add these lines at the end of `gourd.toml`:
+
+   ```toml
+   [plugins."ViaVersion"]
+   translate = true
+   ```
+
+   This allows the plugin to read and change what goes between the server and players with other versions. It can't see players
+   with 26.4.1.
+4. Restart the server. The log says `Loaded plugin ViaVersion`.
+
+## Try it
+
+1. In the Minecraft launcher, choose *Installations*, *New installation*, and a version such as 1.21.8.
+2. Start it and add your server as always. The server list shows it like any other server.
+3. Join. There is nothing to set up, and there are no commands.
+
+Someone with a version that isn't supported sees which ones fit, in the server list and when joining:
+
+> Your version of Minecraft is too old for this server. You can join with: 26.4.1, 26.4, 26.3, ...
+
+## What older versions see
+
+- **Blocks, items and mobs that they don't know look like similar ones.** Poplar planks look like birch planks, for example. For the server they are still
+  what they are: an item keeps its name and everything else, also if the player moves it, puts it into a chest or uses the creative
+  menu.
+- They can't get new things from their creative menu, because it only has what their version knows. `/give` works for everything.
+- New sounds and particles are replaced or left out, and so are new screens.
+- Commands work completely, with completion.
+
+The replacements are lines like `replace block poplar_* -> birch_*` in [`protocols`](protocols). Change them if you like others,
+and build again.
+
+## What was tested
+
+Every version was tried with the **real game** from Mojang, on a server with `online_mode = false`:
+
+TABLE
+
+"Blocks" is a wall of new and changed blocks and plants, compared by eye. "Mobs" are 20 kinds of them and another player who walks
+around. "Nether" is the way there and back.
+
+A bot that speaks all versions also checks with every change that each block of a generated world, each item and each
+entity arrives, that items come back unchanged, and that broken packets end only the connection they came from.
+
+**Not tested:** real accounts (`online_mode = true`) with older versions, because the tests have none. The server does this part
+itself, and the plugin only passes it on.
+
+## What doesn't work
+
+- 1.20.6 and older. Up to 1.20.4 items were stored in a completely different way.
+- Newer versions than 26.4.1: there are none yet. One can be added in the same way;
+  [docs/ADDING_A_VERSION.md](docs/ADDING_A_VERSION.md) explains how.
+- Experience orbs all have the smallest size before 1.21.5. The experience is right.
+- In 1.21 and 1.21.1, recipes whose result depends on what is put in, such as dyed armor, aren't in the recipe book. They can be crafted.
+
+## Is it safe?
+
+The server checks players with older versions exactly like all others: how they move, what they may do and who they are. The
+plugin only translates; it never says yes for the server. An older game can't make up items: when the plugin replaces one, it
+remembers for whom, and accepts it back only from that player.
+
+## How fast is it?
+
+Sending a chunk to a player with 26.4.1 costs the server about 0.2 ms of processor time, and to an older version about 0.7 ms, no
+matter how old. The time goes into changing the chunk (about 0.2 ms) and compressing it again. So joining with a view distance of 10 costs about
+0.3 seconds, spread over all processors. The first player with an older version waits a third of a second longer, because the tables
+are loaded then.
+
+## For developers
+
+`cargo test` runs all tests. [docs/ADDING_A_VERSION.md](docs/ADDING_A_VERSION.md) explains how everything works.
+
+The tables in `data` hold names and numbers that a script gets from Mojang's own data generator. No files of the game are in this
+repository.
+
+## License
+
+[MIT](LICENSE). Not an official Minecraft product, and not approved by or associated with Mojang or Microsoft.
