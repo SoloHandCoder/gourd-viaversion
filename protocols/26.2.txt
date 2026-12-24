@@ -1,0 +1,65 @@
+# Minecraft 26.2 (protocol 776), as far as it differs from 26.3.
+
+# ---- what 26.3 added ----
+# colored slabs and stairs: something of about that color with the same shape, so that nobody walks into thin air
+replace block white_concrete_* white_wool_* -> smooth_quartz_*
+replace block orange_concrete_* orange_wool_* -> waxed_cut_copper_*
+replace block magenta_concrete_* magenta_wool_* purple_concrete_* purple_wool_* -> purpur_*
+replace block light_blue_concrete_* light_blue_wool_* -> prismarine_*
+replace block yellow_concrete_* yellow_wool_* -> bamboo_*
+replace block lime_concrete_* lime_wool_* green_concrete_* green_wool_* -> waxed_oxidized_cut_copper_*
+replace block pink_concrete_* pink_wool_* -> cherry_*
+replace block gray_concrete_* gray_wool_* -> cobbled_deepslate_*
+replace block light_gray_concrete_* light_gray_wool_* -> polished_andesite_*
+replace block cyan_concrete_* cyan_wool_* -> warped_*
+replace block blue_concrete_* blue_wool_* -> dark_prismarine_*
+replace block brown_concrete_* brown_wool_* -> dark_oak_*
+replace block red_concrete_* red_wool_* -> red_nether_brick_*
+replace block black_concrete_* black_wool_* -> polished_blackstone_*
+replace block red_poplar_leaves -> mangrove_leaves
+replace block orange_poplar_leaves yellow_poplar_leaves -> acacia_leaves
+replace block potted_poplar_* -> potted_birch_*
+replace block stripped_poplar_* -> stripped_birch_*
+replace block poplar_* -> birch_*
+replace block red_shrub -> dead_bush
+replace block shelf_mushroom -> cocoa
+replace block straw_bed -> yellow_bed
+replace item shelf_mushroom -> brown_mushroom
+replace item *_cushion -> *_carpet
+replace item *_map -> filled_map
+replace item poplar_boat -> birch_boat
+replace item poplar_chest_boat -> birch_chest_boat
+replace entity_type poplar_boat -> birch_boat
+replace entity_type poplar_chest_boat -> birch_chest_boat
+# steps/v26_2.rs makes it look like a carpet
+replace entity_type cushion -> falling_block
+replace particle_type *_poplar_leaves -> tinted_leaves
+replace map_decoration_type abandoned_camp ancient_city desert_pyramid mineshaft ocean_ruin_warm -> target_x
+replace command_argument_type context_float_provider context_int_provider feature slot_source swing_animation -> string
+replace data_component_type attack_animation -> swing_animation
+replace worldgen/biome dappled_forest -> birch_forest
+
+# ---- packets ----
+type spawn_info = { dimension: reg<dimension_type>, name: id, seed: i64, gamemode: gamemode, previous: i8, debug: bool, flat: bool, death: opt<global_pos>, portal: varint, sea_level: varint }
+type light = { sky: bitset_old, block: bitset_old, empty_sky: bitset_old, empty_block: bitset_old, sky_data: list<bytes>, block_data: list<bytes> }
+packet play_s2c player_chat { global: varint, sender: uuid, index: varint, signature: opt<signature>, message: string, time: i64, salt: i64, seen: list<packed_signature>, unsigned: opt<text>, filter: enum(pass full partial), mask?filter=2: bitset_old, chat: chat_bound }
+packet play_s2c entity_position_sync { id: varint, change: move_rotation, ground: bool }
+packet play_s2c explode { center: vec3, radius: f32, blocks: i32, knockback: opt<vec3>, particle: particle, sound: sound, block_particles: list<weighted<{ particle: particle, scaling: f32, speed: f32 }>> }
+packet play_s2c level_particles { limiter: bool, always: bool, x: f64, y: f64, z: f64, dx: f32, dy: f32, dz: f32, speed: f32, count: i32, particle: particle }
+packet play_s2c move_entity_pos { id: varint, x: i16, y: i16, z: i16, ground: bool }
+packet play_s2c move_entity_pos_rot { id: varint, x: i16, y: i16, z: i16, yaw: i8, pitch: i8, ground: bool }
+packet play_s2c move_entity_rot { id: varint, yaw: i8, pitch: i8, ground: bool }
+packet play_s2c open_sign_editor { pos: pos, front: bool }
+packet play_c2s accept_teleportation { id: varint }
+packet play_c2s player_action { action: enum(start_destroy abort_destroy stop_destroy drop_all drop release swap stab), pos: pos, face: u8, sequence: varint }
+packet play_c2s sign_update { pos: pos, front: bool, lines: fixed<4, string> }
+packet play_c2s swing { hand: hand }
+
+# ---- items and recipes ----
+type instrument = holder<instrument, { sound: sound, duration: f32, range: f32, description: text }>
+type trim_material = holder<trim_material, { palette: string, overrides: list<{ armor: id, palette: string }>, description: text }>
+case component swing_animation: swing
+case component map_color: i32
+case component pot_decorations: list<reg<item>>
+case consume_effect teleport_randomly: { diameter: f32 }
+case slot_display tag: id

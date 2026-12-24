@@ -1,0 +1,22 @@
+# Minecraft 1.21.9 and 1.21.10 (protocol 773), as far as they differ from 1.21.11.
+
+# ---- what 1.21.11 added ----
+replace item netherite_horse_armor netherite_nautilus_armor -> diamond_horse_armor
+replace item *_nautilus_armor -> *_horse_armor
+replace item *_spear -> *_sword
+replace item camel_husk_spawn_egg -> camel_spawn_egg
+replace item nautilus_spawn_egg -> dolphin_spawn_egg
+replace item zombie_nautilus_spawn_egg -> drowned_spawn_egg
+replace item parched_spawn_egg -> skeleton_spawn_egg
+replace entity_type camel_husk -> camel
+replace entity_type nautilus zombie_nautilus -> dolphin
+replace entity_type parched -> skeleton
+replace mob_effect breath_of_the_nautilus -> water_breathing
+replace damage_type spear -> mob_attack
+replace metadata Bee.anger_end_time -> Bee.remaining_anger_time
+replace metadata Wolf.anger_end_time -> Wolf.remaining_anger_time
+
+# ---- packets ----
+replace packets/play_s2c mount_screen_open -> horse_screen_open
+packet play_s2c horse_screen_open { container: varint, columns: varint, entity: i32 }
+case component consumable: { seconds: f32, animation: enum(none eat drink block bow trident crossbow spyglass toot_horn brush bundle), sound: sound = intentionally_empty, particles: bool, effects: list<consume_effect> }

@@ -1,0 +1,19 @@
+# Minecraft 1.21.5 (protocol 770), as far as it differs from 1.21.6.
+
+# ---- what 1.21.6 added ----
+replace block dried_ghast -> skeleton_skull
+replace item dried_ghast -> skeleton_skull
+replace item *_harness -> *_carpet
+replace item happy_ghast_spawn_egg -> ghast_spawn_egg
+replace item music_disc_tears -> music_disc_precipice
+replace jukebox_song tears -> precipice
+replace entity_type happy_ghast -> ghast
+replace command_argument_type hex_color dialog -> string
+
+# ---- packets ----
+type sound_source = enum(master music record weather block hostile neutral player ambient voice)
+packet play_c2s player_command { id: varint, action: enum(press_shift release_shift stop_sleeping start_sprinting stop_sprinting start_riding_jump stop_riding_jump open_inventory start_fall_flying), data: varint }
+
+# ---- items ----
+case component attribute_modifiers: list<{ attribute: reg<attribute>, modifier: attribute_modifier, slot: slot_group }>
+case component equippable: { slot: slot, sound: sound = intentionally_empty, asset: opt<id>, overlay: opt<id>, entities: opt<set<entity_type>>, dispensable: bool, swappable: bool, damage: bool, interact: bool }

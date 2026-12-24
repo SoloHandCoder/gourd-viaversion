@@ -1,0 +1,49 @@
+# Minecraft 1.21.7 and 1.21.8 (protocol 772), as far as they differ from 1.21.10.
+
+# ---- what 1.21.9 added ----
+replace block iron_chain -> chain
+replace item iron_chain -> chain
+replace block *copper_bars -> iron_bars
+replace block *copper_chain -> chain
+replace block *copper_chest -> chest
+replace block *copper_golem_statue -> lightning_rod
+replace block *copper_lantern -> lantern
+replace block copper_torch -> torch
+replace block copper_wall_torch -> wall_torch
+replace block *_lightning_rod -> lightning_rod
+# an open trapdoor is a board on the same side
+replace block *_shelf -> *_trapdoor[open=true]
+replace item copper_helmet -> golden_helmet
+replace item copper_chestplate -> golden_chestplate
+replace item copper_leggings -> golden_leggings
+replace item copper_boots -> golden_boots
+replace item copper_horse_armor -> golden_horse_armor
+replace item copper_nugget -> gold_nugget
+replace item copper_golem_spawn_egg -> snow_golem_spawn_egg
+replace item copper_sword -> stone_sword
+replace item copper_axe -> stone_axe
+replace item copper_pickaxe -> stone_pickaxe
+replace item copper_shovel -> stone_shovel
+replace item copper_hoe -> stone_hoe
+replace entity_type copper_golem -> snow_golem
+replace entity_type mannequin -> armor_stand
+replace particle_type copper_fire_flame -> flame
+replace metadata Avatar.player_main_hand -> Player.player_main_hand
+replace metadata Avatar.player_mode_customisation -> Player.player_mode_customisation
+
+# ---- packets ----
+packet play_s2c add_entity { id: varint, uuid: uuid, type: reg<entity_type>, x: f64, y: f64, z: f64, pitch: i8, yaw: i8, head: i8, data: varint, mx: i16, my: i16, mz: i16 }
+packet play_s2c set_entity_motion { id: varint, x: i16, y: i16, z: i16 }
+packet play_s2c explode { center: vec3, knockback: opt<vec3>, particle: particle, sound: sound }
+packet play_s2c player_rotation { yaw: f32, pitch: f32 }
+packet play_s2c set_default_spawn_position { pos: pos, angle: f32 }
+packet play_c2s debug_sample_subscription { type: varint }
+
+# ---- items and particles ----
+type resolvable_profile = { name: opt<string>, id: opt<uuid>, properties: list<property> }
+type entity_data = nbt
+case component block_entity_data: nbt
+case particle flash: unit
+case particle dragon_breath: unit
+case particle effect: unit
+case particle instant_effect: unit

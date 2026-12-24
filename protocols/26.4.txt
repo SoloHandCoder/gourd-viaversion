@@ -1,0 +1,2 @@
+# Minecraft 26.4 (protocol 778), as far as it differs from 26.4.1.
+packet play_c2s set_game_rule { entries: list<{ rule: id, value: string }> }

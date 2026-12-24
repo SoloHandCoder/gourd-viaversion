@@ -1,0 +1,43 @@
+# Minecraft 26.1, 26.1.1 and 26.1.2 (protocol 775), as far as they differ from 26.2.
+
+# ---- what 26.2 added ----
+replace block sulfur_spike -> pointed_dripstone
+replace block potent_sulfur -> sandstone
+replace block chiseled_sulfur -> chiseled_sandstone
+replace block polished_sulfur -> cut_sandstone
+replace block polished_sulfur_slab -> smooth_sandstone_slab
+replace block polished_sulfur_stairs -> smooth_sandstone_stairs
+replace block polished_sulfur_wall -> sandstone_wall
+replace block sulfur_bricks -> end_stone_bricks
+replace block sulfur_brick_* -> end_stone_brick_*
+replace block sulfur -> smooth_sandstone
+replace block sulfur_* -> sandstone_*
+replace block chiseled_cinnabar -> chiseled_red_sandstone
+replace block polished_cinnabar -> cut_red_sandstone
+replace block polished_cinnabar_slab -> smooth_red_sandstone_slab
+replace block polished_cinnabar_stairs -> smooth_red_sandstone_stairs
+replace block polished_cinnabar_wall -> red_sandstone_wall
+replace block cinnabar_bricks -> red_nether_bricks
+replace block cinnabar_brick_* -> red_nether_brick_*
+replace block cinnabar -> smooth_red_sandstone
+replace block cinnabar_* -> red_sandstone_*
+replace item music_disc_bounce -> music_disc_blocks
+replace item sulfur_cube_bucket -> slime_ball
+replace item sulfur_cube_spawn_egg -> slime_spawn_egg
+replace entity_type sulfur_cube -> slime
+replace metadata AbstractCubeMob.id_size -> Slime.id_size
+replace particle_type geyser geyser_base geyser_plume geyser_poof -> cloud
+replace particle_type noxious_gas noxious_gas_cloud -> sneeze
+replace particle_type sulfur_bubbles -> bubble
+replace particle_type sulfur_cube_goo -> item_slime
+replace command_argument_type team_color -> color
+replace packets/play_c2s spectator_action -> spectate_entity
+replace worldgen/biome sulfur_caves -> dripstone_caves
+replace damage_type sulfur_cube_hot -> hot_floor
+replace jukebox_song bounce -> blocks
+
+# ---- packets ----
+packet play_s2c login { id: i32, hardcore: bool, levels: list<id>, max: varint, distance: varint, simulation: varint, reduced: bool, death_screen: bool, limited: bool, spawn: spawn_info, secure: bool }
+packet login_s2c login_finished { profile: profile }
+type team = { title: text, options: u8, visibility: varint, collision: varint, color: varint, prefix: text, suffix: text }
+packet play_c2s spectate_entity { target: varint }

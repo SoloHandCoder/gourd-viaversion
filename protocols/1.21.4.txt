@@ -1,0 +1,50 @@
+# Minecraft 1.21.4 (protocol 769), as far as it differs from 1.21.5.
+
+# ---- what 1.21.5 added ----
+replace block bush firefly_bush -> short_grass
+replace block short_dry_grass tall_dry_grass -> dead_bush
+replace block cactus_flower -> pink_tulip
+replace block leaf_litter wildflowers -> pink_petals
+replace block test_block test_instance_block -> structure_block
+replace item leaf_litter wildflowers -> pink_petals
+replace item blue_egg brown_egg -> egg
+replace entity_type splash_potion lingering_potion -> potion
+replace particle_type firefly -> glow
+replace particle_type tinted_leaves -> cherry_leaves
+replace command_argument_type resource_selector -> string
+replace serializer optional_living_entity_reference -> optional_uuid
+
+# ---- texts, and items with "show it in the description" in each part ----
+type text = text_old
+type adventure_predicate = { value: list<block_predicate>, show: bool = true }
+type block_predicate = { blocks: opt<set<block>>, state: opt<list<{ name: string, value: either<string, { min: opt<string>, max: opt<string> }> }>>, nbt: opt<nbt> }
+type enchantments = { value: list<{ enchantment: reg<enchantment>, level: varint }>, show: bool = true }
+type instrument = holder<instrument, { sound: sound, duration: f32, range: f32, description: text }>
+type trim_material = holder<trim_material, { palette: string, item: reg<item>, overrides: list<{ armor: id, palette: string }>, description: text }>
+type trim_pattern = holder<trim_pattern, { asset: id, item: reg<item>, description: text, decal: bool }>
+case component unbreakable: { show: bool = true }
+case component attribute_modifiers: { value: list<{ attribute: reg<attribute>, modifier: attribute_modifier, slot: slot_group }>, show: bool = true }
+case component dyed_color: { value: i32, show: bool = true }
+case component trim: { material: trim_material, pattern: trim_pattern, show: bool = true }
+case component jukebox_playable: { value: either<jukebox_song, id>, show: bool = true }
+case component tool: { rules: list<{ blocks: set<block>, speed: opt<f32>, drops: opt<bool> }>, speed: f32, damage: varint }
+case component equippable: { slot: slot, sound: sound = intentionally_empty, asset: opt<id>, overlay: opt<id>, entities: opt<set<entity_type>>, dispensable: bool, swappable: bool, damage: bool }
+case component hide_additional_tooltip: unit
+case component hide_tooltip: unit
+type slot = enum(mainhand feet legs chest head offhand body)
+type slot_group = enum(any mainhand offhand hand feet legs chest head armor body)
+case slot_display smithing_trim: { base: slot_display, material: slot_display, shown: slot_display }
+
+# ---- entities ----
+type wolf_variant = holder<wolf_variant, { wild: id, tame: id, angry: id, biomes: set<worldgen/biome> }>
+case entity_value wolf_variant: wolf_variant
+case entity_value optional_uuid: opt<uuid>
+packet play_s2c add_experience_orb { id: varint, x: f64, y: f64, z: f64, value: i16 }
+
+# ---- packets ----
+type last_seen = { offset: varint, acknowledged: raw<3> }
+type team = { title: text, options: u8, visibility: string, collision: string, color: varint, prefix: text, suffix: text }
+packet play_s2c player_chat { sender: uuid, index: varint, signature: opt<signature>, message: string, time: i64, salt: i64, seen: list<packed_signature>, unsigned: opt<text>, filter: enum(pass full partial), mask?filter=2: bitset_old, chat: chat_bound }
+packet play_s2c update_advancements { reset: bool, added: list<advancement>, removed: list<id>, progress: list<{ id: id, criteria: list<{ name: string, obtained: opt<i64> }> }> }
+packet play_c2s container_click { container: varint, state: varint, slot: i16, button: i8, mode: varint, changed: list<{ slot: i16, item: item }>, carried: item }
+packet play_c2s set_creative_mode_slot { slot: i16, item: item }

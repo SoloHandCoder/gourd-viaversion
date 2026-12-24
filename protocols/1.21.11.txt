@@ -1,0 +1,24 @@
+# Minecraft 1.21.11 (protocol 774), as far as it differs from 26.1.2.
+
+# ---- what 26.1 added ----
+replace block golden_dandelion -> dandelion
+replace block potted_golden_dandelion -> potted_dandelion
+replace particle_type pause_mob_growth -> angry_villager
+replace particle_type reset_mob_growth -> happy_villager
+
+# ---- packets ----
+packet play_s2c set_time { time: i64, day: i64, moves: bool }
+packet play_c2s interact { id: varint, kind: switch enum(interact attack interact_at) { interact: { hand: hand }, attack: unit, interact_at: { x: f32, y: f32, z: f32, hand: hand } }, sneaking: bool }
+
+# ---- items: templates were usual items, and some lists of kinds could only be tags ----
+type template = item
+type instrument = either<holder<instrument, { sound: sound, duration: f32, range: f32, description: text }>, id>
+case component damage_resistant: id
+case component blocks_attacks: { delay: f32, cooldown: f32, reductions: list<damage_reduction>, damage: { threshold: f32, base: f32, factor: f32 }, bypassed: opt<id>, sound: opt<sound>, disable: opt<sound> }
+case component provides_banner_patterns: id
+case component provides_trim_material: either<trim_material, id>
+case component jukebox_playable: either<jukebox_song, id>
+case component container: list<item>
+case component damage_type: either<reg<damage_type>, id>
+case component chicken/variant: either<reg<chicken_variant>, id>
+case component zombie_nautilus/variant: either<reg<zombie_nautilus_variant>, id>

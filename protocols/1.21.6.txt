@@ -1,0 +1,4 @@
+# Minecraft 1.21.6 (protocol 771), as far as it differs from 1.21.8.
+replace item music_disc_lava_chicken -> music_disc_tears
+replace jukebox_song lava_chicken -> tears
+replace painting_variant dennis -> bouquet

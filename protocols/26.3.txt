@@ -1,0 +1,66 @@
+# Minecraft 26.3 (protocol 777), as far as it differs from 26.4.
+
+# Logging in is the older kind; the server speaks it by itself, only the names are different.
+replace packets/login_s2c key -> hello
+replace packets/login_s2c setup_compression -> login_compression
+packet login_s2c hello { rest: rest }
+packet login_s2c login_compression { threshold: varint }
+packet login_s2c login_finished { profile: profile, session: uuid }
+
+# ---- what 26.4 added ----
+replace block brittle_ice -> frosted_ice
+replace block icicle -> pointed_dripstone
+replace block ice_crystal -> amethyst_cluster
+replace block calcite_pillar -> quartz_pillar
+replace block polished_calcite_bricks -> polished_diorite
+replace block polished_calcite_brick_* -> diorite_*
+replace block polished_calcite_slab -> polished_diorite_slab
+replace block polished_calcite_stairs -> polished_diorite_stairs
+replace block calcite_* polished_calcite_* -> diorite_*
+replace block polished_calcite -> polished_diorite
+replace block chiseled_soulshale -> chiseled_deepslate
+replace block chiseled_packed_ice packed_ice_bricks -> packed_ice
+replace block packed_ice_brick_wall -> prismarine_wall
+replace block packed_ice_brick_* -> prismarine_brick_*
+replace block snow_bricks -> snow_block
+replace block snow_brick_* -> diorite_*
+replace item frostbite_spawn_egg -> stray_spawn_egg
+replace item ice_ball -> snowball
+replace item music_disc_flurry -> music_disc_strad
+replace item brittle_ice -> ice
+replace item ice_crystal -> amethyst_cluster
+replace entity_type frostbite -> stray
+replace entity_type ice_ball -> snowball
+replace mob_effect freezing -> slowness
+replace potion freezing -> slowness
+replace potion long_freezing -> long_slowness
+replace particle_type freezing -> snowflake
+replace command_argument_type greedy_string quoted_string word pattern -> string
+
+# ---- packets ----
+type spawn_info = { dimension: reg<dimension_type>, name: id, seed: i64, gamemode: gamemode, previous: varint, debug: bool, flat: bool, death: opt<global_pos>, portal: varint, sea_level: varint }
+type position_path = switch enum(linear stepped) { linear: vec3, stepped: { steps: list<{ pos: vec3, ticks: varint }> } }
+packet play_s2c entity_position_sync { id: varint, path: position_path, yaw: f32, pitch: f32, ground: bool }
+type entity_delta = { properties: varint, x?properties<2: i16, y?properties<2: i16, z?properties<2: i16, steps?properties>1: half<properties, { ticks: varint, x: i16, y: i16, z: i16 }> }
+packet play_s2c explode { center: vec3, radius: f32, blocks: i32, knockback: opt<vec3>, particle: particle, sound: sound = intentionally_empty, block_particles: list<weighted<{ particle: particle, scaling: f32, speed: f32 }>>, play: bool }
+packet common_s2c transfer { host: string, port: varint }
+packet play_c2s player_action { action: enum(start_destroy change_direction abort_destroy stop_destroy drop_all drop release swap stab), pos: pos, face: u8, sequence: varint }
+
+# ---- commands ----
+type argument = switch reg<command_argument_type> {
+  double: bounds<f64>, float: bounds<f32>, integer: bounds<i32>, long: bounds<i64>, time: { min: i32 = -2147483648 }, entity: { flags: u8 }, score_holder: { flags: u8 },
+  string: { kind: enum(word quoted greedy) }, resource: { registry: id }, resource_or_tag: { registry: id }, resource_selector: { registry: id },
+  resource_key: { registry: id }, resource_or_tag_key: { registry: id }, _: unit }
+type command_node = {
+  flags: u8, children: list<varint>, redirect?flags&8: varint, name?flags&3=1,2: string, argument?flags&3=2: argument, suggestions?flags&16: id }
+
+# ---- items and particles ----
+case component tooltip_display: { hide: bool, hidden: list<reg<data_component_type>> }
+case component consumable: { seconds: f32, animation: enum(none eat drink block bow trident crossbow spyglass toot_horn brush bundle spear), sound: sound = intentionally_empty, particles: bool, effects: list<consume_effect> }
+case component equippable: { slot: slot, sound: sound = intentionally_empty, asset: opt<id>, overlay: opt<id>, entities: opt<set<entity_type>>, dispensable: bool, swappable: bool, damage: bool, interact: bool, sheared: bool, shearing: sound = intentionally_empty }
+case particle current_down: unit
+case particle bubble_column_up: unit
+
+# ---- told by the server ----
+replace worldgen/biome ice_caves -> frozen_peaks
+replace jukebox_song flurry -> strad

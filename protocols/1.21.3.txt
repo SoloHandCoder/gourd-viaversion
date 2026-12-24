@@ -1,0 +1,27 @@
+# Minecraft 1.21.2 and 1.21.3 (protocol 768), as far as they differ from 1.21.4.
+
+# ---- what 1.21.4 added ----
+replace block chiseled_resin_bricks -> chiseled_red_sandstone
+replace block resin_block -> orange_terracotta
+replace block resin_bricks -> red_nether_bricks
+replace block resin_brick_* -> red_nether_brick_*
+replace block resin_clump -> glow_lichen
+replace block closed_eyeblossom -> white_tulip
+replace block open_eyeblossom -> orange_tulip
+replace block potted_closed_eyeblossom -> potted_white_tulip
+replace block potted_open_eyeblossom -> potted_orange_tulip
+replace item resin_brick -> brick
+replace trim_material resin -> copper
+replace particle_type pale_oak_leaves -> white_ash
+replace worldgen/biome pale_garden -> dark_forest
+
+# ---- packets ----
+packet play_s2c level_particles { limiter: bool, x: f64, y: f64, z: f64, dx: f32, dy: f32, dz: f32, speed: f32, count: i32, particle: particle }
+packet play_s2c set_held_slot { slot: i8 }
+packet play_c2s move_vehicle { pos: vec3, yaw: f32, pitch: f32 }
+packet play_c2s pick_item { slot: varint }
+
+# ---- items and particles ----
+type trim_material = holder<trim_material, { palette: string, item: reg<item>, model: f32, overrides: list<{ armor: id, palette: string }>, description: text }>
+case component custom_model_data: varint
+case particle trail: { target: vec3, color: i32 }

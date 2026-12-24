@@ -1,0 +1,434 @@
+# The packets of Minecraft 26.4.1 (protocol 779), the version of the server.
+#
+# This is the complete description; the file of every older version only lists what is different there.
+# How to read it is explained in docs/ADDING_A_VERSION.md.
+
+# ---- small things ----
+type vec3 = { x: f64, y: f64, z: f64 }
+type vec3i = { x: varint, y: varint, z: varint }
+type global_pos = { dimension: id, pos: pos }
+type dye = enum(white orange magenta light_blue yellow lime pink gray light_gray cyan purple blue brown green red black)
+type gamemode = enum(survival creative adventure spectator)
+type difficulty = enum(peaceful easy normal hard)
+type hand = enum(main_hand off_hand)
+type slot = enum(mainhand feet legs chest head offhand body saddle)
+type sound_source = enum(master music record weather block hostile neutral player ambient voice ui)
+type direction = enum(down up north south west east)
+type pose = enum(standing fall_flying sleeping swimming spin_attack crouching long_jumping dying croaking using_tongue sitting roaring sniffing emerging digging sliding shooting inhaling)
+type rotation = enum(none clockwise_90 180 counterclockwise_90)
+type sound = holder<sound_event, { id: id, range: opt<f32> }>
+type property = { name: string, value: string, signature: opt<string> }
+type profile = { id: uuid, name: string, properties: list<property> }
+type skin_patch = { body: opt<id>, cape: opt<id>, elytra: opt<id>, model: opt<bool> }
+type resolvable_profile = { profile: either<profile, { name: opt<string>, id: opt<uuid>, properties: list<property> }>, skin: skin_patch }
+type weighted<T> = { value: T, weight: varint }
+type filterable<T> = { raw: T, filtered: opt<T> }
+type signature = raw<256>
+type movement = lpvec3
+type position_path = switch enum(linear stepped) { linear: vec3, stepped: { steps: list<{ pos: vec3, ticks: varint }>, immediately: bool } }
+type swing = { type: enum(none whack stab), duration: varint = 6 }
+
+# ---- items ----
+type item_id = reg<item>
+type effect_details = { amplifier: varint, duration: varint, ambient: bool, visible: bool, icon: bool, hidden: opt<effect_details> }
+type effect = { effect: reg<mob_effect>, details: effect_details }
+type consume_effect = switch reg<consume_effect_type> {
+  apply_effects: { effects: list<effect>, probability: f32 }, remove_effects: set<mob_effect>, clear_all_effects: unit,
+  teleport_randomly: { diameter: f32, particles: bool }, play_sound: sound }
+type attribute_modifier = { id: id, amount: f64, operation: enum(add_value add_multiplied_base add_multiplied_total) }
+type attribute_display = switch enum(default hidden override) { default: unit, hidden: unit, override: text }
+type slot_group = enum(any mainhand offhand hand feet legs chest head armor body saddle)
+type exact_components = list<component>
+type block_predicate = {
+  blocks: opt<set<block>>, state: opt<list<{ name: string, value: either<string, { min: opt<string>, max: opt<string> }> }>>, nbt: opt<nbt>,
+  exact: exact_components, partial: list<{ type: either<reg<data_component_predicate_type>, reg<data_component_type>>, value: nbt }> }
+type adventure_predicate = list<block_predicate>
+type firework_explosion = { shape: enum(small_ball large_ball star creeper burst), colors: list<i32>, fade: list<i32>, trail: bool, twinkle: bool }
+type trim_material = holder<trim_material, { palette: id, description: text }>
+type trim_pattern = holder<trim_pattern, { asset: id, description: text, decal: bool }>
+type instrument = holder<instrument, { sound: sound, duration: f32, range: f32, semitones: varint, description: text }>
+type jukebox_song = holder<jukebox_song, { sound: sound, description: text, length: f32, output: varint }>
+type banner_pattern = holder<banner_pattern, { asset: id, key: string }>
+type painting_variant = holder<painting_variant, { width: varint, height: varint, asset: id, title: opt<text>, author: opt<text> }>
+type damage_reduction = { angle: f32, type: opt<set<damage_type>>, base: f32, factor: f32 }
+type kinetic_condition = { ticks: varint, speed: f32, relative_speed: f32 }
+type resolvable_int = either<i32, id>
+type resolvable_float = either<f32, id>
+type sign_text = { messages: fixed<4, text>, filtered: opt<fixed<4, text>>, color: dye, glowing: bool }
+type entity_data = { type: reg<entity_type>, data: nbt }
+type component = switch reg<data_component_type> {
+  custom_data: nbt, max_stack_size: varint, max_damage: varint, damage: varint, unbreakable: unit,
+  use_effects: { sprint: bool, vibrations: bool, speed: f32 }, custom_name: text, minimum_attack_charge: f32, damage_type: reg<damage_type>,
+  item_name: text, item_model: id, lore: list<text>, rarity: enum(common uncommon rare epic), enchantments: enchantments,
+  can_place_on: adventure_predicate, can_break: adventure_predicate,
+  attribute_modifiers: list<{ attribute: reg<attribute>, modifier: attribute_modifier, slot: slot_group, display: attribute_display }>,
+  custom_model_data: { floats: list<f32>, flags: list<bool>, strings: list<string>, colors: list<i32> },
+  tooltip_display: { split: bool, hide: bool, hidden: list<reg<data_component_type>> },
+  repair_cost: varint, creative_slot_lock: unit, enchantment_glint_override: bool, intangible_projectile: nbt,
+  food: { nutrition: varint, saturation: f32, always: bool },
+  consumable: { seconds: f32, animation: enum(none eat drink block bow trident crossbow spyglass toot_horn brush bundle spear), sound: opt<sound>, particles: bool, effects: list<consume_effect> },
+  use_remainder: template, use_cooldown: { seconds: f32, group: opt<id> }, damage_resistant: set<damage_type>,
+  tool: { rules: list<{ blocks: set<block>, speed: opt<f32>, drops: opt<bool> }>, speed: f32, damage: varint, creative: bool },
+  weapon: { damage: varint, disable: f32 },
+  attack_range: { min: f32, max: f32, min_creative: f32, max_creative: f32, margin: f32, mob: f32 },
+  enchantable: varint,
+  equippable: { slot: slot, sound: opt<sound>, asset: opt<id>, overlay: opt<id>, entities: opt<set<entity_type>>, dispensable: bool, swappable: bool, damage: bool, interact: bool, sheared: bool, shearing: opt<sound> },
+  repairable: set<item>, glider: unit, tooltip_style: id, death_protection: list<consume_effect>,
+  blocks_attacks: { delay: f32, cooldown: f32, reductions: list<damage_reduction>, damage: { threshold: f32, base: f32, factor: f32 }, bypassed: opt<set<damage_type>>, sound: opt<sound>, disable: opt<sound> },
+  piercing_weapon: { knockback: bool, dismounts: bool, sound: opt<sound>, hit: opt<sound> },
+  kinetic_weapon: { cooldown: varint, delay: varint, dismount: opt<kinetic_condition>, knockback: opt<kinetic_condition>, damage: opt<kinetic_condition>, forward: f32, multiplier: f32, sound: opt<sound>, hit: opt<sound> },
+  attack_animation: swing, interact_animation: swing, additional_trade_cost: varint, block_transformer: reg<block_transformer>, villager_food: varint,
+  dispense_behavior: nbt, stored_enchantments: enchantments, dye: dye, dyed_color: i32, map_id: varint, map_decorations: nbt,
+  map_post_processing: enum(lock scale), charged_projectiles: list<template>, bundle_contents: list<template>,
+  potion_contents: { potion: opt<reg<potion>>, color: opt<i32>, effects: list<effect>, name: opt<string> }, potion_duration_scale: f32,
+  suspicious_stew_effects: list<{ effect: reg<mob_effect>, duration: varint }>, writable_book_content: list<filterable<string>>,
+  written_book_content: { title: filterable<string>, author: string, generation: varint, pages: list<filterable<text>>, resolved: bool },
+  trim: { material: trim_material, pattern: trim_pattern }, debug_stick_state: nbt, entity_data: entity_data, bucket_entity_data: nbt,
+  block_entity_data: { type: reg<block_entity_type>, data: nbt }, instrument: instrument, provides_trim_material: trim_material,
+  ominous_bottle_amplifier: varint, jukebox_playable: jukebox_song, provides_banner_patterns: set<banner_pattern>, recipes: nbt,
+  lodestone_tracker: { target: opt<global_pos>, tracked: bool }, firework_explosion: firework_explosion,
+  fireworks: { duration: varint, explosions: list<firework_explosion> }, profile: resolvable_profile, note_block_sound: id,
+  banner_patterns: list<{ pattern: banner_pattern, color: dye }>, base_color: dye,
+  pot_decorations: { back: opt<template>, left: opt<template>, right: opt<template>, front: opt<template> },
+  container: list<opt<template>>, block_state: list<{ name: string, value: string }>, bees: list<{ entity: entity_data, ticks: varint, min: varint }>,
+  sulfur_cube_content: template, lock: nbt, container_loot: nbt, break_sound: sound, compostable: resolvable_int,
+  cooking_fuel: { time: resolvable_int, speed: resolvable_float }, brewing_fuel: { uses: resolvable_int, speed: resolvable_float },
+  mob_visibility: { entities: set<entity_type>, visibility: f32 }, villager/variant: reg<villager_type>, wolf/variant: reg<wolf_variant>,
+  wolf/sound_variant: reg<wolf_sound_variant>, wolf/collar: dye, fox/variant: enum(red snow), salmon/size: enum(small medium large),
+  parrot/variant: varint, tropical_fish/pattern: varint, tropical_fish/base_color: dye, tropical_fish/pattern_color: dye, mooshroom/variant: enum(red brown),
+  rabbit/variant: varint, pig/variant: reg<pig_variant>, pig/sound_variant: reg<pig_sound_variant>, cow/variant: reg<cow_variant>,
+  cow/sound_variant: reg<cow_sound_variant>, chicken/variant: reg<chicken_variant>, chicken/sound_variant: reg<chicken_sound_variant>,
+  zombie_nautilus/variant: reg<zombie_nautilus_variant>, frog/variant: reg<frog_variant>, horse/variant: varint, painting/variant: painting_variant,
+  llama/variant: varint, axolotl/variant: varint, cat/variant: reg<cat_variant>, cat/sound_variant: reg<cat_sound_variant>, cat/collar: dye,
+  sheep/color: dye, shulker/color: dye, provides_pottery_pattern: reg<decorated_pot_pattern>, sign_text_front: sign_text, sign_text_back: sign_text,
+  waxed: unit, cushion/color: dye }
+type enchantments = list<{ enchantment: reg<enchantment>, level: varint }>
+
+# ---- particles ----
+type particle = switch reg<particle_type> {
+  block: state, block_marker: state, falling_dust: state, dust_pillar: state, block_crumble: state,
+  geyser: { water: i32 }, geyser_plume: { water: i32 }, geyser_base: { water: i32, scale: f32 }, geyser_poof: { water: i32, scale: f32 },
+  dragon_breath: { power: f32 }, dust: { color: i32, scale: f32 }, dust_color_transition: { from: i32, to: i32, scale: f32 },
+  effect: { color: i32, power: f32 }, instant_effect: { color: i32, power: f32 }, entity_effect: { color: i32 }, tinted_leaves: { color: i32 },
+  flash: { color: i32 }, sculk_charge: { roll: f32 }, item: template,
+  vibration: { target: switch reg<position_source_type> { block: pos, entity: { id: varint, offset: f32 } }, ticks: varint },
+  trail: { target: vec3, color: i32, duration: varint }, current_down: { radius: f32 }, bubble_column_up: { chance: f32 }, shriek: { delay: varint }, _: unit }
+
+# ---- entities ----
+type entity_value = switch reg<serializer> {
+  byte: i8, int: varint, long: varlong, float: f32, string: string, component: text, optional_component: opt<text>, item_stack: item, boolean: bool,
+  rotations: { x: f32, y: f32, z: f32 }, block_pos: pos, optional_block_pos: opt<pos>, direction: direction,
+  optional_living_entity_reference: opt<uuid>, block_state: state, optional_block_state: state, particle: particle, particles: list<particle>,
+  villager_data: villager_data, optional_unsigned_int: varint, pose: pose, cat_variant: reg<cat_variant>, cat_sound_variant: reg<cat_sound_variant>,
+  cow_variant: reg<cow_variant>, cow_sound_variant: reg<cow_sound_variant>, wolf_variant: reg<wolf_variant>, wolf_sound_variant: reg<wolf_sound_variant>,
+  frog_variant: reg<frog_variant>, pig_variant: reg<pig_variant>, pig_sound_variant: reg<pig_sound_variant>, chicken_variant: reg<chicken_variant>,
+  chicken_sound_variant: reg<chicken_sound_variant>, zombie_nautilus_variant: reg<zombie_nautilus_variant>, optional_global_pos: opt<global_pos>,
+  painting_variant: painting_variant, sniffer_state: enum(idling feeling_happy scenting sniffing searching digging rising),
+  armadillo_state: enum(idle rolling scared unrolling), copper_golem_state: enum(idle getting_item getting_no_item dropping_item dropping_no_item),
+  weathering_copper_state: enum(unaffected exposed weathered oxidized), vector3: { x: f32, y: f32, z: f32 }, quaternion: { x: f32, y: f32, z: f32, w: f32 },
+  resolvable_profile: resolvable_profile, humanoid_arm: enum(left right), dye_color: dye }
+type villager_data = { type: reg<villager_type>, profession: reg<villager_profession>, level: varint }
+
+# ---- recipes ----
+type ingredient = set<item>
+type slot_display = switch reg<slot_display> {
+  empty: unit, any_fuel: unit, with_any_potion: slot_display, only_with_component: { source: slot_display, component: reg<data_component_type> },
+  item: reg<item>, item_stack: template, tag: set<item>, dyed: { dye: slot_display, target: slot_display },
+  smithing_trim: { base: slot_display, material: slot_display, pattern: trim_pattern }, with_remainder: { input: slot_display, remainder: slot_display },
+  composite: list<slot_display> }
+type recipe_display = switch reg<recipe_display> {
+  crafting_shapeless: { ingredients: list<slot_display>, result: slot_display, station: slot_display },
+  crafting_shaped: { width: varint, height: varint, ingredients: list<slot_display>, result: slot_display, station: slot_display },
+  furnace: { ingredient: slot_display, fuel: slot_display, result: slot_display, station: slot_display, duration: varint, experience: f32 },
+  stonecutter: { input: slot_display, result: slot_display, station: slot_display },
+  smithing: { template: slot_display, base: slot_display, addition: slot_display, result: slot_display, station: slot_display } }
+
+# ---- chat and scores ----
+type chat_decoration = { key: string, parameters: list<varint>, style: nbt }
+type chat_type = holder<chat_type, { chat: chat_decoration, narration: chat_decoration }>
+type chat_bound = { type: chat_type, name: text, target: opt<text> }
+type packed_signature = { id: varint, full?id=0: signature }
+type number_format = opt<switch reg<number_format_type> { blank: unit, styled: nbt, fixed: text }>
+type last_seen = { offset: varint, acknowledged: raw<3>, checksum: i8 }
+type chat_session = { id: uuid, expires: i64, key: bytes, signature: bytes }
+
+# ---- commands ----
+type bounds<T> = { flags: u8, min?flags&1: T, max?flags&2: T }
+type argument = switch reg<command_argument_type> {
+  double: bounds<f64>, float: bounds<f32>, integer: bounds<i32>, long: bounds<i64>, time: bounds<i32>, entity: { flags: u8 }, score_holder: { multiple: bool },
+  vec2: { center: bool }, vec3: { center: bool }, resource: { registry: id }, resource_or_tag: { registry: id }, resource_selector: { registry: id },
+  pattern: { pattern: string, error: opt<text> }, loot_table: { context: varint }, loot_predicate: { context: varint }, loot_modifier: { context: varint },
+  context_float_provider: { context: varint }, context_int_provider: { context: varint }, slot_source: { context: varint }, _: unit }
+type suggestions = switch reg<command_suggestion_type> { literal: list<string>, _: unit }
+type command_node = {
+  flags: u8, children: list<varint>, redirect?flags&8: varint, name?flags&3=1,2: string, argument?flags&3=2: argument, suggestions?flags&16: suggestions }
+
+# ---- players and worlds ----
+type spawn_info = { dimension: reg<dimension_type>, name: id, gamemode: gamemode, previous: varint, flat: bool, death: opt<global_pos>, portal: varint, sea_level: varint }
+type move_rotation = { pos: vec3, motion: vec3, yaw: f32, pitch: f32 }
+type light = { sky: bitset, block: bitset, empty_sky: bitset, empty_block: bitset, sky_data: list<bytes>, block_data: list<bytes> }
+type block_entity = { xz: u8, y: i16, type: reg<block_entity_type>, data: nbt }
+type block_entities = list<block_entity>
+type stat = switch reg<stat_type> {
+  mined: reg<block>, crafted: reg<item>, used: reg<item>, broken: reg<item>, picked_up: reg<item>, dropped: reg<item>, killed: reg<entity_type>,
+  killed_by: reg<entity_type>, custom: reg<custom_stat> }
+type link_type = enum(report_bug community_guidelines support status feedback community website forums news announcements)
+type merchant_cost = { item: reg<item>, count: varint, components: exact_components }
+type advancement = {
+  id: id, parent: opt<id>,
+  display: opt<{ title: text, description: text, icon: template, frame: enum(task challenge goal), flags: i32, background?flags&1: id }>,
+  requirements: list<list<string>>, telemetry: bool, x: f32, y: f32 }
+type hashed_components = { added: list<{ type: reg<data_component_type>, hash: i32 }>, removed: list<reg<data_component_type>> }
+type hashed_item = opt<{ item: reg<item>, count: varint, components: hashed_components }>
+type hit = { pos: pos, face: direction, x: f32, y: f32, z: f32, inside: bool, border: bool }
+type client_info = {
+  language: string, distance: i8, chat: enum(full system hidden), colors: bool, skin: u8, main_hand: enum(left right), filtering: bool, listing: bool,
+  particles: enum(all decreased minimal) }
+type known_packs = list<{ namespace: string, id: string, version: string }>
+type registry_tags = { registry: id, tags: list<{ name: id, entries: list<varint> }> }
+
+# ---- before the game ----
+packet handshake_c2s intention { protocol: varint, host: string, port: u16, intent: varint }
+packet status_c2s status_request {}
+packet status_c2s ping_request { time: i64 }
+packet status_s2c status_response { json: string }
+packet status_s2c pong_response { time: i64 }
+packet login_c2s hello { name: string, id: uuid }
+packet login_c2s key { rest: rest }
+packet login_c2s custom_query_answer { id: varint, data: rest }
+packet login_c2s login_acknowledged {}
+packet login_c2s cookie_response { key: id, data: opt<bytes> }
+packet login_c2s options_applied {}
+packet login_s2c login_disconnect { reason: string }
+packet login_s2c key { rest: rest }
+packet login_s2c login_finished { profile: profile, session: uuid, options: u8 }
+packet login_s2c setup_compression { threshold: varint }
+packet login_s2c custom_query { id: varint, channel: id, data: rest }
+packet login_s2c cookie_request { key: id }
+packet login_s2c apply_options { options: u8 }
+
+# ---- configuration and play ----
+packet common_s2c cookie_request { key: id }
+packet common_s2c custom_payload { channel: id, data: rest }
+packet common_s2c disconnect { reason: text }
+packet common_s2c keep_alive { id: i64 }
+packet common_s2c ping { id: i32 }
+packet common_s2c resource_pack_pop { id: opt<uuid> }
+packet common_s2c resource_pack_push { id: uuid, url: string, hash: string, required: bool, prompt: opt<text> }
+packet common_s2c store_cookie { key: id, data: bytes }
+packet common_s2c transfer { host: string, port: varint, properties: list<{ key: string, value: string }> }
+packet common_s2c update_tags { tags: list<registry_tags> }
+packet common_s2c custom_report_details { details: list<{ key: string, value: string }> }
+packet common_s2c server_links { links: list<{ type: either<link_type, text>, url: string }> }
+packet common_s2c clear_dialog {}
+packet common_s2c post_effects { effects: list<id> }
+packet common_c2s client_information { info: client_info }
+packet common_c2s cookie_response { key: id, data: opt<bytes> }
+packet common_c2s custom_payload { channel: id, data: rest }
+packet common_c2s keep_alive { id: i64 }
+packet common_c2s pong { id: i32 }
+packet common_c2s resource_pack { id: uuid, action: varint }
+packet common_c2s custom_click_action { id: id, data: rest }
+
+packet configuration_s2c finish_configuration {}
+packet configuration_s2c registry_data { registry: id, entries: list<{ id: id, data: opt<nbt> }> }
+packet configuration_s2c reset_chat {}
+packet configuration_s2c select_known_packs { packs: known_packs }
+packet configuration_s2c update_enabled_features { features: list<id> }
+packet configuration_s2c show_dialog { dialog: nbt }
+packet configuration_s2c code_of_conduct { text: string }
+packet configuration_s2c commands { nodes: list<command_node>, root: varint }
+packet configuration_c2s finish_configuration {}
+packet configuration_c2s select_known_packs { packs: known_packs }
+packet configuration_c2s accept_code_of_conduct {}
+
+# ---- to the client ----
+packet play_s2c add_entity { id: varint, uuid: uuid, type: reg<entity_type>, x: f64, y: f64, z: f64, motion: movement, pitch: i8, yaw: i8, head: i8, data: varint }
+packet play_s2c add_entity_motion { id: varint, motion: movement }
+packet play_s2c add_transient_block { pos: pos, state: state }
+packet play_s2c animate { id: varint, action: u8 }
+packet play_s2c award_stats { stats: list<{ stat: stat, value: varint }> }
+packet play_s2c block_changed_ack { sequence: varint }
+packet play_s2c block_destruction { id: varint, pos: pos, progress: u8 }
+packet play_s2c block_entity_data { pos: pos, type: reg<block_entity_type>, data: nbt }
+packet play_s2c block_event { pos: pos, a: u8, b: u8, block: reg<block> }
+packet play_s2c block_update { pos: pos, state: state }
+packet play_s2c boss_event { id: uuid, operation: switch enum(add remove progress name style properties) {
+  add: { name: text, progress: f32, color: varint, overlay: varint, flags: u8 }, remove: unit, progress: f32, name: text, style: { color: varint, overlay: varint }, properties: u8 } }
+packet play_s2c bundle_delimiter {}
+packet play_s2c change_difficulty { difficulty: difficulty, locked: bool }
+packet play_s2c chunk_batch_finished { size: varint }
+packet play_s2c chunk_batch_start {}
+packet play_s2c chunks_biomes { chunks: list<{ pos: i64, data: bytes }> }
+packet play_s2c clear_titles { reset: bool }
+packet play_s2c command_suggestions { id: varint, start: varint, length: varint, suggestions: list<{ text: string, tooltip: opt<text> }> }
+packet play_s2c commands { nodes: list<command_node>, root: varint }
+packet play_s2c container_close { container: varint }
+packet play_s2c container_set_content { container: varint, state: varint, items: list<item>, carried: item }
+packet play_s2c container_set_data { container: varint, id: i16, value: i16 }
+packet play_s2c container_set_slot { container: varint, state: varint, slot: i16, item: item }
+packet play_s2c cooldown { group: id, duration: varint }
+packet play_s2c custom_chat_completions { action: varint, entries: list<string> }
+packet play_s2c damage_event { id: varint, type: reg<damage_type>, cause: varint, direct: varint, pos: opt<vec3> }
+packet play_s2c delete_chat { signature: packed_signature }
+packet play_s2c disguised_chat { message: text, chat: chat_bound }
+packet play_s2c entity_event { id: i32, event: i8 }
+packet play_s2c entity_position_sync { id: varint, path: position_path, yaw: f32, pitch: f32, head: f32, ground: bool }
+packet play_s2c explode { center: vec3, radius: f32, blocks: i32, particle: opt<particle>, sound: opt<sound>, block_particles: list<weighted<{ particle: particle, scaling: f32, speed: f32 }>> }
+packet play_s2c forget_level_chunk { pos: i64 }
+packet play_s2c game_event { event: u8, value: f32 }
+packet play_s2c game_rule_values { values: list<{ rule: id, value: string }> }
+packet play_s2c hurt_animation { id: varint, yaw: f32 }
+packet play_s2c initialize_border { x: f64, z: f64, old: f64, new: f64, time: varlong, max: varint, blocks: varint, warning: varint }
+packet play_s2c level_chunk_with_light { x: i32, z: i32, chunk: chunk, block_entities: block_entities, light: light }
+packet play_s2c level_event { event: i32, pos: pos, data: i32, global: bool }
+packet play_s2c level_particles { particle: particle, limiter: bool, always: bool, x: f64, y: f64, z: f64, dx: f32, dy: f32, dz: f32, speed_x: f32, speed_y: f32, speed_z: f32, count: varint, randomization: enum(default alternative alternative_with_speed) }
+packet play_s2c light_update { x: varint, z: varint, light: light }
+packet play_s2c login { id: i32, hardcore: bool, levels: list<id>, max: varint, distance: varint, simulation: varint, reduced: bool, death_screen: bool, limited: bool, spawn: spawn_info, online: bool, secure: bool }
+packet play_s2c low_disk_space_warning {}
+packet play_s2c map_item_data { map: varint, scale: i8, locked: bool, decorations: opt<list<{ type: reg<map_decoration_type>, x: i8, y: i8, rotation: i8, name: opt<text> }>>, width: u8, patch?width>0: { height: u8, x: u8, y: u8, colors: bytes } }
+packet play_s2c merchant_offers { container: varint, offers: list<{ a: merchant_cost, result: item, b: opt<merchant_cost>, sold_out: bool, uses: i32, max: i32, xp: i32, special: i32, multiplier: f32, demand: i32 }>, level: varint, xp: varint, progress: bool, restock: bool }
+packet play_s2c mount_screen_open { container: varint, columns: varint, entity: i32 }
+packet play_s2c move_entity_pos { id: varint, delta: entity_delta }
+packet play_s2c move_entity_pos_rot { id: varint, delta: entity_delta, yaw: i8, pitch: i8 }
+packet play_s2c move_entity_rot { id: varint, ground: bool, yaw: i8, pitch: i8 }
+type entity_delta = { properties: varint, x?properties<2: i16, y?properties<2: i16, z?properties<2: i16, immediately?properties>1: bool, steps?properties>1: half<properties, { ticks: varint, x: i16, y: i16, z: i16 }> }
+packet play_s2c move_minecart_along_track { id: varint, steps: list<{ pos: vec3, motion: vec3, yaw: i8, pitch: i8, weight: f32 }> }
+packet play_s2c move_vehicle { pos: vec3, yaw: f32, pitch: f32 }
+packet play_s2c open_book { hand: hand }
+packet play_s2c open_screen { container: varint, type: reg<menu>, title: text }
+packet play_s2c open_sign_editor { pos: pos, side: enum(back front) }
+packet play_s2c ping { id: i32 }
+packet play_s2c place_ghost_recipe { container: varint, recipe: recipe_display }
+packet play_s2c player_abilities { flags: u8, fly: f32, walk: f32 }
+packet play_s2c player_chat { global: varint, sender: uuid, index: varint, signature: opt<signature>, message: string, time: i64, salt: i64, seen: list<packed_signature>, unsigned: opt<text>, filter: enum(pass full partial), mask?filter=2: bitset, chat: chat_bound }
+packet play_s2c player_combat_end { duration: varint }
+packet play_s2c player_combat_enter {}
+packet play_s2c player_combat_kill { player: varint, message: text }
+packet play_s2c player_info_remove { players: list<uuid> }
+packet play_s2c player_info_update { actions: u8, players: list<{ actions: above, id: uuid, name?actions&1: string, properties?actions&1: list<property>, chat?actions&2: opt<chat_session>, gamemode?actions&4: gamemode, listed?actions&8: bool, latency?actions&16: varint, display?actions&32: opt<text>, order?actions&64: varint, hat?actions&128: bool }> }
+packet play_s2c player_look_at { from: enum(feet eyes), x: f64, y: f64, z: f64, target: opt<{ id: varint, to: enum(feet eyes) }> }
+packet play_s2c player_position { id: varint, change: move_rotation, relative: i32 }
+packet play_s2c player_rotation { yaw: f32, relative_yaw: bool, pitch: f32, relative_pitch: bool }
+packet play_s2c pong_response { time: i64 }
+packet play_s2c projectile_power { id: varint, power: f64 }
+packet play_s2c recipe_book_add { entries: list<{ id: varint, display: recipe_display, group: varint, category: reg<recipe_book_category>, requirements: opt<list<ingredient>>, flags: u8 }>, replace: bool }
+packet play_s2c recipe_book_remove { recipes: list<varint> }
+packet play_s2c recipe_book_settings { settings: raw<8> }
+packet play_s2c remove_entities { ids: list<varint> }
+packet play_s2c remove_mob_effect { id: varint, effect: reg<mob_effect> }
+packet play_s2c reset_score { owner: string, objective: opt<string> }
+packet play_s2c respawn { spawn: spawn_info, keep: u8 }
+packet play_s2c rotate_head { id: varint, yaw: i8 }
+packet play_s2c section_blocks_update { section: i64, blocks: list<section_block> }
+packet play_s2c select_advancements_tab { tab: opt<id> }
+packet play_s2c server_data { motd: text, icon: opt<bytes> }
+packet play_s2c set_action_bar_text { text: text }
+packet play_s2c set_border_center { x: f64, z: f64 }
+packet play_s2c set_border_lerp_size { old: f64, new: f64, time: varlong }
+packet play_s2c set_border_size { size: f64 }
+packet play_s2c set_border_warning_delay { delay: varint }
+packet play_s2c set_border_warning_distance { blocks: varint }
+packet play_s2c set_camera { id: varint }
+packet play_s2c set_chunk_cache_center { x: varint, z: varint }
+packet play_s2c set_chunk_cache_radius { radius: varint }
+packet play_s2c set_cursor_item { item: item }
+packet play_s2c set_default_spawn_position { spawn: global_pos, yaw: f32, pitch: f32 }
+packet play_s2c set_display_objective { slot: varint, name: string }
+packet play_s2c set_entity_data { id: varint, data: metadata }
+packet play_s2c set_entity_link { from: i32, to: i32 }
+packet play_s2c set_entity_motion { id: varint, motion: movement }
+packet play_s2c set_equipment { id: varint, slots: equipment }
+packet play_s2c set_experience { progress: f32, level: varint, total: varint }
+packet play_s2c set_health { health: f32, food: varint, saturation: f32 }
+packet play_s2c set_held_slot { slot: varint }
+packet play_s2c set_objective { name: string, method: u8, title?method=0,2: text, render?method=0,2: enum(integer hearts), format?method=0,2: number_format }
+packet play_s2c set_passengers { vehicle: varint, passengers: list<varint> }
+packet play_s2c set_player_inventory { slot: varint, item: item }
+packet play_s2c set_player_team { name: string, method: u8, parameters?method=0,2: team, players?method=0,3,4: list<string> }
+type team = { title: text, prefix: text, suffix: text, visibility: varint, collision: varint, color: opt<varint>, options: u8 }
+packet play_s2c set_score { owner: string, objective: string, score: varint, display: opt<text>, format: number_format }
+packet play_s2c set_simulation_distance { distance: varint }
+packet play_s2c set_subtitle_text { text: text }
+packet play_s2c set_time { time: i64, clocks: list<{ clock: reg<world_clock>, ticks: varlong, partial: f32, rate: f32 }> }
+packet play_s2c set_title_text { text: text }
+packet play_s2c set_titles_animation { in: i32, stay: i32, out: i32 }
+packet play_s2c show_dialog { dialog: holder<dialog, nbt> }
+packet play_s2c sound { sound: sound, source: sound_source, x: i32, y: i32, z: i32, volume: f32, pitch: f32, seed: i64 }
+packet play_s2c sound_entity { sound: sound, source: sound_source, id: varint, volume: f32, pitch: f32, seed: i64 }
+packet play_s2c start_configuration {}
+packet play_s2c stop_sound { flags: u8, source?flags&1: sound_source, name?flags&2: id }
+packet play_s2c swing_animation { id: varint, hand: hand, animation: swing }
+packet play_s2c system_chat { text: text, overlay: bool }
+packet play_s2c tab_list { header: text, footer: text }
+packet play_s2c tag_query { id: varint, data: nbt }
+packet play_s2c take_item_entity { item: varint, player: varint, amount: varint }
+packet play_s2c teleport_entity { id: varint, change: move_rotation, relative: i32, ground: bool }
+packet play_s2c ticking_state { rate: f32, frozen: bool }
+packet play_s2c ticking_step { steps: varint }
+packet play_s2c waypoint { operation: varint, id: either<uuid, string>, style: id, color: opt<raw<3>>, position: switch enum(empty vec3i chunk azimuth) { empty: unit, vec3i: vec3i, chunk: { x: varint, z: varint }, azimuth: f32 } }
+packet play_s2c update_advancements { reset: bool, added: list<advancement>, removed: list<id>, progress: list<{ id: id, criteria: list<{ name: string, obtained: opt<i64> }> }>, show: bool }
+packet play_s2c update_attributes { id: varint, attributes: list<{ attribute: reg<attribute>, base: f64, modifiers: list<attribute_modifier> }> }
+packet play_s2c update_mob_effect { id: varint, effect: reg<mob_effect>, amplifier: varint, duration: varint, flags: u8 }
+packet play_s2c update_recipes { sets: list<{ id: id, items: list<reg<item>> }>, stonecutter: list<{ input: ingredient, result: slot_display }> }
+
+# ---- to the server ----
+packet play_c2s accept_teleportation { id: varint, x: f64, y: f64, z: f64, yaw: f32, pitch: f32 }
+packet play_c2s attack { id: varint }
+packet play_c2s block_entity_tag_query { id: varint, pos: pos }
+packet play_c2s bundle_item_selected { slot: varint, item: varint }
+packet play_c2s change_difficulty { difficulty: difficulty }
+packet play_c2s change_game_mode { mode: gamemode }
+packet play_c2s chat { message: string, time: i64, salt: i64, signature: opt<signature>, seen: last_seen }
+packet play_c2s chat_ack { offset: varint }
+packet play_c2s chat_command { command: string }
+packet play_c2s chat_command_signed { command: string, time: i64, salt: i64, signatures: list<{ name: string, signature: signature }>, seen: last_seen }
+packet play_c2s chat_session_update { session: chat_session }
+packet play_c2s chunk_batch_received { rate: f32 }
+packet play_c2s client_command { action: varint }
+packet play_c2s client_tick_end {}
+packet play_c2s command_suggestion { id: varint, command: string }
+packet play_c2s configuration_acknowledged {}
+packet play_c2s container_button_click { container: varint, button: varint }
+packet play_c2s container_click { container: varint, state: varint, slot: i16, button: i8, mode: varint, changed: list<{ slot: i16, item: hashed_item }>, carried: hashed_item }
+packet play_c2s container_close { container: varint }
+packet play_c2s container_slot_state_changed { slot: varint, container: varint, state: bool }
+packet play_c2s edit_book { slot: varint, pages: list<string>, title: opt<string> }
+packet play_c2s entity_tag_query { id: varint, entity: varint }
+packet play_c2s interact { id: varint, hand: hand, at: movement, sneaking: bool }
+packet play_c2s jigsaw_generate { pos: pos, levels: varint, keep: bool }
+packet play_c2s lock_difficulty { locked: bool }
+packet play_c2s move_player_pos { x: f64, y: f64, z: f64, flags: u8 }
+packet play_c2s move_player_pos_rot { x: f64, y: f64, z: f64, yaw: f32, pitch: f32, flags: u8 }
+packet play_c2s move_player_rot { yaw: f32, pitch: f32, flags: u8 }
+packet play_c2s move_player_status_only { flags: u8 }
+packet play_c2s move_vehicle { pos: vec3, yaw: f32, pitch: f32, ground: bool }
+packet play_c2s paddle_boat { left: bool, right: bool }
+packet play_c2s pick_item_from_block { pos: pos, data: bool }
+packet play_c2s pick_item_from_entity { id: varint, data: bool }
+packet play_c2s ping_request { time: i64 }
+packet play_c2s place_recipe { container: varint, recipe: varint, all: bool }
+packet play_c2s player_abilities { flags: u8 }
+packet play_c2s player_action { action: enum(start_destroy change_direction abort_destroy stop_destroy drop_all drop release cancel swap stab), pos: pos, face: u8, sequence: varint }
+packet play_c2s player_command { id: varint, action: enum(stop_sleeping start_sprinting stop_sprinting start_riding_jump stop_riding_jump open_inventory start_fall_flying), data: varint }
+packet play_c2s player_input { flags: u8 }
+packet play_c2s player_loaded {}
+packet play_c2s punch {}
+packet play_c2s recipe_book_change_settings { book: varint, open: bool, filtering: bool }
+packet play_c2s recipe_book_seen_recipe { recipe: varint }
+packet play_c2s rename_item { name: string }
+packet play_c2s seen_advancements { action: varint, tab?action=0: id }
+packet play_c2s select_trade { trade: varint }
+packet play_c2s set_beacon { primary: opt<reg<mob_effect>>, secondary: opt<reg<mob_effect>> }
+packet play_c2s set_carried_item { slot: i16 }
+packet play_c2s set_command_block { pos: pos, command: string, mode: varint, flags: u8 }
+packet play_c2s set_command_minecart { id: varint, command: string, output: bool }
+packet play_c2s set_creative_mode_slot { slot: i16, item: sized_item }
+packet play_c2s set_game_rule { entries: list<{ rule: reg<game_rule>, value: string }> }
+packet play_c2s set_jigsaw_block { pos: pos, name: id, target: id, pool: id, state: string, joint: string, selection: varint, placement: varint }
+packet play_c2s set_structure_block { pos: pos, action: varint, mode: varint, name: string, offset: raw<3>, size: raw<3>, mirror: varint, rotation: varint, data: string, integrity: f32, seed: varlong, flags: u8 }
+packet play_c2s sign_update { pos: pos, lines: fixed<4, string>, side: enum(back front) }
+packet play_c2s spectator_action { target: varint }
+packet play_c2s teleport_to_entity { id: uuid }
+packet play_c2s use_item { hand: hand, sequence: varint, yaw: f32, pitch: f32 }
+packet play_c2s use_item_on { hand: hand, hit: hit, sequence: varint }
